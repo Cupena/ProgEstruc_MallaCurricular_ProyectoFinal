@@ -6,9 +6,6 @@ Las pruebas miden operaciones simuladas, no el rendimiento completo de Ruta Acad
 from statistics import median, mean
 from time import perf_counter_ns
 
-MAX_N = 500_000
-MAX_REPETICIONES = 30
-
 
 def medir(accion, repeticiones, iteraciones):
     accion()
@@ -38,7 +35,6 @@ def bfs_virtual(limite):
     No construye materias ni almacena un grafo de asignaturas.
     """
     primero = ultimo = {'valor': 0, 'siguiente': None}
-    vistos = {0}
     visitados = 0
     while primero is not None:
         actual = primero['valor']
@@ -47,8 +43,7 @@ def bfs_virtual(limite):
             ultimo = None
         visitados += 1
         siguiente = actual + 1
-        if siguiente < limite and siguiente not in vistos:
-            vistos.add(siguiente)
+        if siguiente < limite:
             nuevo = {'valor': siguiente, 'siguiente': None}
             if ultimo is None:
                 primero = nuevo
@@ -59,22 +54,21 @@ def bfs_virtual(limite):
 
 
 def ejecutar(n, repeticiones=10):
-    if not isinstance(n, int) or not 1 <= n <= MAX_N:
-        raise ValueError(f'Cantidad entre 1 y {MAX_N:,}.')
-    if not isinstance(repeticiones, int) or not 1 <= repeticiones <= MAX_REPETICIONES:
-        raise ValueError('Repeticiones entre 1 y 30.')
+    if type(n) is not int or n < 1:
+        raise ValueError('La cantidad debe ser un número entero positivo.')
+    if type(repeticiones) is not int or repeticiones < 1:
+        raise ValueError('Las repeticiones deben ser un número entero positivo.')
     # Solo índices numéricos: no se crean asignaturas académicas.
     indices = {numero: numero for numero in range(n)}
-    # Se mide BFS sobre una cadena conceptual de hasta 10 000 posiciones,
-    # evitando bloquear la interfaz. El tamaño explorado se informa claramente.
-    limite_bfs = min(n, 10_000)
+    # BFS recorre toda la cadena virtual solicitada, sin topes artificiales.
+    limite_bfs = n
     return {
         'n': n, 'repeticiones': repeticiones, 'tipo': 'índices virtuales, sin asignaturas',
-        'bfs_nodos_visitados': limite_bfs, 'bfs_parcial': limite_bfs < n,
+        'bfs_nodos_visitados': limite_bfs, 'bfs_parcial': False,
         'resultados': [
             {'metodo': 'lineal_lista', **medir(lambda: lineal(n), repeticiones, 1)},
             {'metodo': 'indice_diccionario', **medir(lambda: indice(indices, n), repeticiones, 1000)},
             {'metodo': 'bfs_grafo_cola', **medir(lambda: bfs_virtual(limite_bfs), repeticiones, 1)}
         ],
-        'nota': 'Lineal y diccionario buscan el último índice virtual; BFS explora una cadena conceptual hasta el límite informado. Son operaciones diferentes y no miden el programa completo. La construcción del índice no se cronometra.'
+        'nota': 'Lineal y diccionario buscan el último índice virtual; BFS explora toda la cadena conceptual solicitada. Son operaciones diferentes y no miden el programa completo. La construcción del índice no se cronometra.'
     }

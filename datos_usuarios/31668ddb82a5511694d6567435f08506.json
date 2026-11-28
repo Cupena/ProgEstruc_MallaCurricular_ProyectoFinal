@@ -1,0 +1,64 @@
+{
+  "id": "31668ddb82a5511694d6567435f08506",
+  "nombre": "Uriel",
+  "correo": "uriel@uamv.edu.ni",
+  "seguridad": {
+    "sal": "330e74c256ec524cdec300a6981c1e25",
+    "clave_hash": "36a0ff054b4681ccb0bdc75025e88ab63ec59014584d01623d4de22562d3363b",
+    "iteraciones": 310000
+  },
+  "creado": 1795897133,
+  "sesiones": [],
+  "perfil": {
+    "name": "Uriel",
+    "subtitle": "Estudiante universitario",
+    "career": "",
+    "semester": "",
+    "status": "",
+    "bio": "",
+    "avatarStyle": "rounded"
+  },
+  "estado_academico": {
+    "careers": [
+      null,
+      null
+    ],
+    "taken": {},
+    "grades": {},
+    "careerRecords": [
+      {
+        "identity": "",
+        "grades": {},
+        "taken": {},
+        "history": {},
+        "unmappedHistory": []
+      },
+      null
+    ],
+    "events": [],
+    "scheduleCareer": null,
+    "currentCoursesByPlan": {},
+    "active": 0,
+    "view": "inicio",
+    "filter": "all",
+    "reqScope": "pending",
+    "passGrade": 70,
+    "autoApprove": true,
+    "honorScale": "official2023",
+    "includeCnvCra": false,
+    "tasks": [],
+    "studyLog": [],
+    "studyDailyGoal": 60,
+    "studySelection": {
+      "career": "",
+      "semester": "",
+      "course": ""
+    },
+    "academicExtras": {
+      "exams": [],
+      "notes": [],
+      "goals": []
+    }
+  },
+  "actualizado": 1795897133
+}

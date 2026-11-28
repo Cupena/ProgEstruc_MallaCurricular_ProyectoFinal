@@ -1,16 +1,21 @@
 {
-  "id": "4af68d0c6d374a74810064449d2a5cf1",
-  "nombre": "Pepe",
-  "correo": "pepe@uamv.edu.ni",
+  "id": "2d423a4cc4681565e9385871d0cf5531",
+  "nombre": "Carlos",
+  "correo": "cupena@uamv.edu.ni",
   "seguridad": {
-    "sal": "4d527357463ae8f994432b1bc11b550f",
-    "clave_hash": "f3fafeb7ed5b2da9ab8c52bbb3f74dd756c559cc57beec0d91dd7dd68933e946",
+    "sal": "c4f245d2bd470048b5290b00c35726b9",
+    "clave_hash": "faa6c8b5f6bdcb2f8bd097051076329bc503becdc79d70417cde0d7e8df5fba3",
     "iteraciones": 310000
   },
-  "creado": 1795612569,
-  "sesiones": [],
+  "creado": 1795897112,
+  "sesiones": [
+    {
+      "token_hash": "ebcddb4a8fd00a2b3047e85c2430ddcd3fa16a3b4ca69560dc46f594f21b2738",
+      "vence": 1796501939
+    }
+  ],
   "perfil": {
-    "name": "Pepe",
+    "name": "Carlos",
     "subtitle": "Estudiante universitario",
     "career": "",
     "semester": "",
@@ -39,7 +44,7 @@
     "scheduleCareer": null,
     "currentCoursesByPlan": {},
     "active": 0,
-    "view": "inicio",
+    "view": "rendimiento",
     "filter": "all",
     "reqScope": "pending",
     "passGrade": 70,
@@ -60,5 +65,5 @@
       "goals": []
     }
   },
-  "migrado_desde": "base local antigua"
+  "actualizado": 1795897180
 }

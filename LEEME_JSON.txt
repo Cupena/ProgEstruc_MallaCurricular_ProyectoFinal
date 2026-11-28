@@ -19,7 +19,7 @@ SIMULADOR
 - El menú lateral contiene «Simulador de rendimiento».
 - La simulación no crea asignaturas, cursos o archivos académicos. Usa enteros
   virtuales, un diccionario de índices y una cadena de recorrido BFS.
-- BFS visita COMO MÁXIMO 10,000 posiciones para evitar que la app se bloquee,
+- BFS recorre todas las posiciones virtuales solicitadas (sin límite artificial),
   incluso si N=500,000; se muestra este límite con los resultados.
 - CSV de resultados exportable desde la propia interfaz.
 - También disponible desde terminal: python3 simulador_busqueda.py --n 10000

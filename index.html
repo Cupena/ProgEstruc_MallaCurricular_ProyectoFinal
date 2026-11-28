@@ -7739,22 +7739,20 @@ window.PlanParser = (() => {
         <p>Evalúa el tiempo de búsqueda usando índices numéricos virtuales. <b>No se crean ni modifican asignaturas, notas o planes de estudio.</b></p>
         <div class="ra-bench-form">
           <label>Cantidad de posiciones virtuales
-            <select id="benchCantidad">
-              ${[100,500,1000,5000,10000,100000,500000].map(x=>`<option value="${x}" ${x===10000?'selected':''}>${x.toLocaleString('es-NI')}</option>`).join('')}
-            </select>
+            <input id="benchCantidad" type="number" min="1" step="1" value="10000" inputmode="numeric" placeholder="Ejemplo: 25000" required aria-describedby="benchCantidadAyuda">
+            <small id="benchCantidadAyuda">Introduce cualquier entero positivo. No se añaden materias a tu plan.</small>
           </label>
           <label>Repeticiones por método
-            <select id="benchRepeticiones">
-              ${[5,10,20,30].map(x=>`<option value="${x}" ${x===10?'selected':''}>${x}</option>`).join('')}
-            </select>
+            <input id="benchRepeticiones" type="number" min="1" step="1" value="30" inputmode="numeric" placeholder="Ejemplo: 50" required aria-describedby="benchRepeticionesAyuda">
+            <small id="benchRepeticionesAyuda">Introduce cualquier entero positivo. Las pruebas grandes pueden tardar mucho o agotar recursos.</small>
           </label>
           <button type="button" class="btn primary" id="benchEjecutar">${ic('chart')} Ejecutar simulación</button>
         </div>
-        <p class="ra-bench-hint">La búsqueda lineal y el diccionario localizan el último número. BFS explora una cadena virtual de hasta 10,000 nodos con cola FIFO; no equivale a una búsqueda directa por código. La construcción del índice queda fuera del cronometraje.</p>
+        <p class="ra-bench-hint">La búsqueda lineal y el diccionario localizan el último número. BFS explora una cadena virtual completa con cola FIFO; no equivale a una búsqueda directa por código. La construcción del índice queda fuera del cronometraje.</p>
       </section>
       <section class="panel ra-bench-panel" id="benchResultados" aria-live="polite">
         <h3>Resultados experimentales</h3>
-        <p>Selecciona una cantidad y pulsa «Ejecutar simulación» para medir en este equipo.</p>
+        <p>Escribe una cantidad y las repeticiones; luego pulsa «Ejecutar simulación» para medir en este equipo.</p>
       </section>
     </div>`;
   }
@@ -7763,13 +7761,26 @@ window.PlanParser = (() => {
     const boton = document.getElementById('benchEjecutar');
     const panel = document.getElementById('benchResultados');
     if (!boton || !panel) return;
+    const campoCantidad = document.getElementById('benchCantidad');
+    const cantidad = Number(campoCantidad?.value);
+    if (!campoCantidad?.value.trim() || !Number.isSafeInteger(cantidad) || cantidad < 1) {
+      campoCantidad?.focus();
+      panel.innerHTML = '<h3>Cantidad no válida</h3><p>Introduce un número entero positivo.</p>';
+      return;
+    }
+    const campoRepeticiones = document.getElementById('benchRepeticiones');
+    const repeticiones = Number(campoRepeticiones?.value);
+    if (!campoRepeticiones?.value.trim() || !Number.isSafeInteger(repeticiones) || repeticiones < 1) {
+      campoRepeticiones?.focus();
+      panel.innerHTML = '<h3>Repeticiones no válidas</h3><p>Introduce un número entero positivo.</p>';
+      return;
+    }
     boton.disabled = true;
-    panel.innerHTML = '<h3>Midiendo tiempos...</h3><p>Se ejecutan las pruebas en Python sin crear materias.</p>';
+    panel.innerHTML = '<h3>Midiendo tiempos...</h3><p>Se ejecutan las pruebas en Python sin crear materias. Si eliges valores muy altos, pueden requerir bastante tiempo y memoria.</p>';
     try {
       const respuesta = await fetch('http://127.0.0.1:5000/api/simulacion', {
         method: 'POST', credentials: 'include', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({cantidad:Number(document.getElementById('benchCantidad').value),
-          repeticiones:Number(document.getElementById('benchRepeticiones').value)})
+        body: JSON.stringify({cantidad, repeticiones})
       });
       const datos = await respuesta.json();
       if (!respuesta.ok) throw new Error(datos.error || 'No se pudo completar la prueba');
@@ -7781,7 +7792,7 @@ window.PlanParser = (() => {
         <p>Mediana y media de ${datos.repeticiones} repeticiones, en milisegundos por operación.</p>
         <div class="table-wrap"><table class="table"><thead><tr><th>Método</th><th>Mediana (ms)</th><th>Media (ms)</th></tr></thead><tbody>${filas}</tbody></table></div>
         <div class="ra-bench-bars">${barras}</div>
-        <p class="ra-bench-hint"><strong>BFS visitó ${datos.bfs_nodos_visitados.toLocaleString('es-NI')} nodos virtuales.</strong> ${datos.bfs_parcial?'Se limitó a 10,000 nodos para evitar bloquear la app.':''} ${esc(datos.nota)}</p>
+        <p class="ra-bench-hint"><strong>BFS visitó ${datos.bfs_nodos_visitados.toLocaleString('es-NI')} nodos virtuales.</strong> ${datos.bfs_parcial?'Recorrido parcial.':''} ${esc(datos.nota)}</p>
         <button type="button" class="btn ghost" id="benchDescargar">${ic('download')} Descargar resultados CSV</button>`;
       const csv = ['materias,metodo,mediana_ms,media_ms,repeticiones,bfs_nodos_visitados',
         ...datos.resultados.map(r=>[datos.n,r.metodo,r.mediana_ms,r.media_ms,datos.repeticiones,datos.bfs_nodos_visitados].join(','))].join('\n');
