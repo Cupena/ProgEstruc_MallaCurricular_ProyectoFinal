@@ -7746,9 +7746,13 @@ window.PlanParser = (() => {
             <input id="benchRepeticiones" type="number" min="1" step="1" value="30" inputmode="numeric" placeholder="Ejemplo: 50" required aria-describedby="benchRepeticionesAyuda">
             <small id="benchRepeticionesAyuda">Introduce cualquier entero positivo. Las pruebas grandes pueden tardar mucho o agotar recursos.</small>
           </label>
+          <label class="ra-bench-option" style="display:flex;align-items:center;gap:12px;max-width:440px;cursor:pointer">
+            <input id="benchConectarTodos" type="checkbox" checked style="width:19px;height:19px;flex-shrink:0;accent-color:#0099a8">
+            <span><strong>Conectar todos los nodos</strong><small style="display:block">Evita vértices aislados y crea una única cadena virtual conectada.</small></span>
+          </label>
           <button type="button" class="btn primary" id="benchEjecutar">${ic('chart')} Ejecutar simulación</button>
         </div>
-        <p class="ra-bench-hint">La búsqueda lineal y el diccionario localizan el último número. BFS explora una cadena virtual completa con cola FIFO; no equivale a una búsqueda directa por código. La construcción del índice queda fuera del cronometraje.</p>
+        <p class="ra-bench-hint">La búsqueda lineal y el diccionario localizan el último número. BFS parte del nodo 0 y recorre solamente los nodos alcanzables. La cuarta prueba visita las posiciones de todos los componentes, incluso los aislados. Si desmarcas la casilla, uno de cada cinco nodos será aislado (empezando por el índice 4). No se crean asignaturas ni se mide el sistema completo.</p>
       </section>
       <section class="panel ra-bench-panel" id="benchResultados" aria-live="polite">
         <h3>Resultados experimentales</h3>
@@ -7775,27 +7779,29 @@ window.PlanParser = (() => {
       panel.innerHTML = '<h3>Repeticiones no válidas</h3><p>Introduce un número entero positivo.</p>';
       return;
     }
+    const conectarTodos = Boolean(document.getElementById('benchConectarTodos')?.checked);
     boton.disabled = true;
     panel.innerHTML = '<h3>Midiendo tiempos...</h3><p>Se ejecutan las pruebas en Python sin crear materias. Si eliges valores muy altos, pueden requerir bastante tiempo y memoria.</p>';
     try {
       const respuesta = await fetch('http://127.0.0.1:5000/api/simulacion', {
         method: 'POST', credentials: 'include', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({cantidad, repeticiones})
+        body: JSON.stringify({cantidad, repeticiones, conectar_todos: conectarTodos})
       });
       const datos = await respuesta.json();
       if (!respuesta.ok) throw new Error(datos.error || 'No se pudo completar la prueba');
-      const nombres = {lineal_lista:'Búsqueda lineal · O(n)', indice_diccionario:'Diccionario · O(1) promedio', bfs_grafo_cola:'Grafo virtual BFS · O(V + E)'};
+      const nombres = {lineal_lista:'Búsqueda lineal · O(n)', indice_diccionario:'Diccionario · O(1) promedio', bfs_grafo_cola:'BFS desde nodo 0 · O(V + E)', recorrido_total_grafo:'Recorrido completo · O(V + E)'};
       const filas = datos.resultados.map(r=>`<tr><td>${nombres[r.metodo]||esc(r.metodo)}</td><td>${r.mediana_ms.toFixed(6)}</td><td>${r.media_ms.toFixed(6)}</td></tr>`).join('');
       const max = Math.max(...datos.resultados.map(r=>r.mediana_ms), .000001);
-      const barras = datos.resultados.map((r,i)=>`<div class="ra-bench-bar-row"><span>${esc(nombres[r.metodo])}</span><div class="ra-bench-track"><i style="width:${Math.max(0.5,100*r.mediana_ms/max)}%;background:${['#0099a8','#25549a','#c6a66b'][i]}"></i></div><b>${r.mediana_ms.toFixed(5)} ms</b></div>`).join('');
+      const barras = datos.resultados.map((r,i)=>`<div class="ra-bench-bar-row"><span>${esc(nombres[r.metodo])}</span><div class="ra-bench-track"><i style="width:${Math.max(0.5,100*r.mediana_ms/max)}%;background:${['#0099a8','#25549a','#c6a66b','#8b75b9'][i]}"></i></div><b>${r.mediana_ms.toFixed(5)} ms</b></div>`).join('');
       panel.innerHTML = `<h3>Resultados · ${datos.n.toLocaleString('es-NI')} posiciones</h3>
         <p>Mediana y media de ${datos.repeticiones} repeticiones, en milisegundos por operación.</p>
+        <p class="ra-bench-hint"><strong>Conectividad:</strong> ${datos.conectar_todos?'Todos los nodos conectados':'Con nodos aislados'} · <strong>Aislados:</strong> ${datos.nodos_aislados.toLocaleString('es-NI')}</p>
         <div class="table-wrap"><table class="table"><thead><tr><th>Método</th><th>Mediana (ms)</th><th>Media (ms)</th></tr></thead><tbody>${filas}</tbody></table></div>
         <div class="ra-bench-bars">${barras}</div>
-        <p class="ra-bench-hint"><strong>BFS visitó ${datos.bfs_nodos_visitados.toLocaleString('es-NI')} nodos virtuales.</strong> ${datos.bfs_parcial?'Recorrido parcial.':''} ${esc(datos.nota)}</p>
+        <p class="ra-bench-hint"><strong>BFS desde 0 visitó ${datos.bfs_nodos_visitados.toLocaleString('es-NI')} nodos.</strong> La cuarta prueba recorrió ${datos.recorrido_completo_nodos_visitados.toLocaleString('es-NI')} nodos. ${esc(datos.nota)}</p>
         <button type="button" class="btn ghost" id="benchDescargar">${ic('download')} Descargar resultados CSV</button>`;
-      const csv = ['materias,metodo,mediana_ms,media_ms,repeticiones,bfs_nodos_visitados',
-        ...datos.resultados.map(r=>[datos.n,r.metodo,r.mediana_ms,r.media_ms,datos.repeticiones,datos.bfs_nodos_visitados].join(','))].join('\n');
+      const csv = ['posiciones,metodo,mediana_ms,media_ms,repeticiones,conectar_todos,nodos_aislados,bfs_nodos_visitados,recorrido_total_nodos_visitados',
+        ...datos.resultados.map(r=>[datos.n,r.metodo,r.mediana_ms,r.media_ms,datos.repeticiones,datos.conectar_todos,datos.nodos_aislados,datos.bfs_nodos_visitados,datos.recorrido_completo_nodos_visitados].join(','))].join('\n');
       document.getElementById('benchDescargar').addEventListener('click',()=>{
         const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
         const a=document.createElement('a');a.href=url;a.download='rendimiento_'+datos.n+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

@@ -88,7 +88,7 @@ def aplicacion(environ, start_response):
         if ruta == '/api/perfil':
             result = {'perfil': guardar_perfil(uid, datos.get('perfil'))}
         elif ruta == '/api/simulacion':
-            result = ejecutar(datos.get('cantidad'), datos.get('repeticiones', 10))
+            result = ejecutar(datos.get('cantidad'), datos.get('repeticiones', 10), datos.get('conectar_todos', True))
         elif ruta == '/api/alternar-materia':
             state, key = datos.get('state'), datos.get('key')
             ci = int(datos.get('career', 0))

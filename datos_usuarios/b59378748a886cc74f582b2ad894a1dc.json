@@ -1,21 +1,21 @@
 {
-  "id": "2d423a4cc4681565e9385871d0cf5531",
-  "nombre": "Carlos",
+  "id": "b59378748a886cc74f582b2ad894a1dc",
+  "nombre": "Carlos Peña",
   "correo": "cupena@uamv.edu.ni",
   "seguridad": {
-    "sal": "c4f245d2bd470048b5290b00c35726b9",
-    "clave_hash": "faa6c8b5f6bdcb2f8bd097051076329bc503becdc79d70417cde0d7e8df5fba3",
+    "sal": "32aaa95c5a20aa713654645e2d62c06a",
+    "clave_hash": "ae39846aed4edf6133e971caf29414c97241c700ba68aaf9de50e782cdfd21db",
     "iteraciones": 310000
   },
-  "creado": 1795897112,
+  "creado": 1795901033,
   "sesiones": [
     {
-      "token_hash": "ebcddb4a8fd00a2b3047e85c2430ddcd3fa16a3b4ca69560dc46f594f21b2738",
-      "vence": 1796501939
+      "token_hash": "9dd09301f83219141bfda13168145f38f35920415639f360dd937b873b2a3b52",
+      "vence": 1796505833
     }
   ],
   "perfil": {
-    "name": "Carlos",
+    "name": "Carlos Peña",
     "subtitle": "Estudiante universitario",
     "career": "",
     "semester": "",
@@ -65,5 +65,5 @@
       "goals": []
     }
   },
-  "actualizado": 1795897180
+  "actualizado": 1795901036
 }
