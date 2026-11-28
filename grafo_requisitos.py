@@ -1,4 +1,4 @@
-"""Grafo dirigido dinámico de prerrequisitos, implementado SIN clases.
+"""Grafo dirigido dinámico de prerrequisitos.
 
 Cada materia es un vértice, y una arista A -> B indica que A
 es requisito de B. Las listas de adyacencia crecen al añadir materias.
@@ -65,3 +65,5 @@ def ruta_requisitos(grafo, materia, visitados=None):
             pendientes.append(requisito)
             pendientes.extend(ruta_requisitos(grafo, requisito, visitados))
     return pendientes
+
+#Despliegue

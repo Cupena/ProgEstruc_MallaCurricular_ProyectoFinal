@@ -1,0 +1,821 @@
+{
+  "id": "b3b2ac77a1c741dfbf43b9cbc009635e",
+  "nombre": "Carlos Peña",
+  "correo": "cupena@uamv.edu.ni",
+  "seguridad": {
+    "sal": "71a098ae4fce27d76916bebbb25312c4",
+    "clave_hash": "c1b28d28a4ceff7b284c1ff46e9b0abf04d57f6df96629145478ecda5a9e3a1c",
+    "iteraciones": 310000
+  },
+  "creado": 1795579007,
+  "sesiones": [
+    {
+      "token_hash": "89db04e223006e715ad8adee5787bbe41633603df5da8316d2f83cd7aed0462a",
+      "vence": 1796217815
+    },
+    {
+      "token_hash": "42ed9a99de3d35a35f53f2fb5e3964ea46dbd0ac46e514868e894b628b6bf5b7",
+      "vence": 1796500840
+    }
+  ],
+  "perfil": {
+    "name": "Carlos Peña",
+    "subtitle": "Estudiante universitario",
+    "career": "",
+    "semester": "",
+    "status": "",
+    "bio": "",
+    "avatarStyle": "rounded"
+  },
+  "estado_academico": {
+    "careers": [
+      {
+        "name": "Licenciatura en Economía Empresarial",
+        "fileName": "EconomíaEmpresarial2024.pdf",
+        "planCode": "24-LECO10",
+        "importMode": "uam-table-strict-offline",
+        "sourceCatalogId": "uam_24-LECO10",
+        "semesterCount": 10,
+        "courses": [
+          {
+            "sourceIndex": 1,
+            "semester": 1,
+            "code": "CYL0101",
+            "key": "CYL0101",
+            "name": "COMUNICACION Y LENGUAJE I",
+            "relation": "CYL0101",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 2,
+            "semester": 1,
+            "code": "EPS0101",
+            "key": "EPS0101",
+            "name": "ELECTIVA PROYECCION SOCIAL I",
+            "relation": "EPS0101",
+            "credits": 1,
+            "hours": 16,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 3,
+            "semester": 1,
+            "code": "EDP0103",
+            "key": "EDP0103",
+            "name": "ELECTIVA DEPORTE 2 CREDITOS",
+            "relation": "",
+            "credits": 2,
+            "hours": 32,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 4,
+            "semester": 1,
+            "code": "ECT0103",
+            "key": "ECT0103",
+            "name": "ELECTIVA CULTURA 2 CREDITOS",
+            "relation": "",
+            "credits": 2,
+            "hours": 16,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 5,
+            "semester": 1,
+            "code": "EPS0102",
+            "key": "EPS0102",
+            "name": "ELECTIVA PROYECCION SOCIAL II",
+            "relation": "EPS0102",
+            "credits": 1,
+            "hours": 16,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 6,
+            "semester": 1,
+            "code": "CEP0001",
+            "key": "CEP0001",
+            "name": "A1 COMMUNICATIVE ENGLISH",
+            "relation": "CEP0001",
+            "credits": 5,
+            "hours": 96,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 7,
+            "semester": 1,
+            "code": "ADM0109",
+            "key": "ADM0109",
+            "name": "CONTABILIDAD I",
+            "relation": "ADM0109",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 8,
+            "semester": 1,
+            "code": "ECO0102",
+            "key": "ECO0102",
+            "name": "PRINCIPIOS DE ECONOMIA",
+            "relation": "ECO0102",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 9,
+            "semester": 1,
+            "code": "ADM0111",
+            "key": "ADM0111",
+            "name": "ESTADISTICA I",
+            "relation": "ADM0111",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 10,
+            "semester": 1,
+            "code": "MTM0108",
+            "key": "MTM0108",
+            "name": "MATEMATICA BASICA",
+            "relation": "MTM0108",
+            "credits": 4,
+            "hours": 64,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 11,
+            "semester": 1,
+            "code": "EAF0101",
+            "key": "EAF0101",
+            "name": "ELECTIVA ACTIVIDADES DE FACULTAD",
+            "relation": "EAF0101",
+            "credits": 2,
+            "hours": 32,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 12,
+            "semester": 2,
+            "code": "MTM0102",
+            "key": "MTM0102",
+            "name": "CALCULO I",
+            "relation": "MTM0102",
+            "credits": 4,
+            "hours": 64,
+            "prereqs": [
+              "MTM0108"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 13,
+            "semester": 2,
+            "code": "ADM0110",
+            "key": "ADM0110",
+            "name": "PRINCIPIOS DE ADMINISTRACION",
+            "relation": "ADM0110",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 14,
+            "semester": 2,
+            "code": "ADM0112",
+            "key": "ADM0112",
+            "name": "CONTABILIDAD II",
+            "relation": "ADM0112",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0109"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 15,
+            "semester": 2,
+            "code": "ADM0113",
+            "key": "ADM0113",
+            "name": "ESTADISTICA II",
+            "relation": "ADM0113",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0111"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 16,
+            "semester": 2,
+            "code": "CEP0002",
+            "key": "CEP0002",
+            "name": "A2 COMMUNICATIVE ENGLISH",
+            "relation": "CEP0002",
+            "credits": 5,
+            "hours": 96,
+            "prereqs": [
+              "CEP0001"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 17,
+            "semester": 2,
+            "code": "CYL0102",
+            "key": "CYL0102",
+            "name": "COMUNICACION Y LENGUAJE II",
+            "relation": "CYL0102",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 18,
+            "semester": 3,
+            "code": "CEP0003",
+            "key": "CEP0003",
+            "name": "A2+ COMMUNICATIVE ENGLISH",
+            "relation": "CEP0003",
+            "credits": 5,
+            "hours": 96,
+            "prereqs": [
+              "CEP0002"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 19,
+            "semester": 3,
+            "code": "MTM0103",
+            "key": "MTM0103",
+            "name": "CALCULO II",
+            "relation": "MTM0103",
+            "credits": 4,
+            "hours": 64,
+            "prereqs": [
+              "MTM0102"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 20,
+            "semester": 3,
+            "code": "INV0205",
+            "key": "INV0205",
+            "name": "METODOLOGIA DE LA INVESTIGACION",
+            "relation": "INV0205",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0113",
+              "CYL0102"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 21,
+            "semester": 3,
+            "code": "ECO0302",
+            "key": "ECO0302",
+            "name": "MICROECONOMIA I",
+            "relation": "",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ECO0102",
+              "MTM0102"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 22,
+            "semester": 3,
+            "code": "ADM0211",
+            "key": "ADM0211",
+            "name": "CONTABILIDAD DE COSTOS I",
+            "relation": "ADM0211",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0112"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 23,
+            "semester": 3,
+            "code": "ADM0306",
+            "key": "ADM0306",
+            "name": "MATEMATICA FINANCIERA",
+            "relation": "ADM0306",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 24,
+            "semester": 4,
+            "code": "ADM0215",
+            "key": "ADM0215",
+            "name": "CONTABILIDAD DE COSTOS II",
+            "relation": "ADM0215",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0211",
+              "CEP0003"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 25,
+            "semester": 4,
+            "code": "DRO0425",
+            "key": "DRO0425",
+            "name": "DERECHO EMPRESARIAL I",
+            "relation": "DRO0425",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 26,
+            "semester": 4,
+            "code": "CEP0004",
+            "key": "CEP0004",
+            "name": "B1 COMMUNICATIVE ENGLISH",
+            "relation": "CEP0004",
+            "credits": 5,
+            "hours": 96,
+            "prereqs": [
+              "CEP0003"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 27,
+            "semester": 4,
+            "code": "ECO0403",
+            "key": "ECO0403",
+            "name": "MICROECONOMIA II",
+            "relation": "ECO0403",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ECO0102",
+              "MTM0103"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 28,
+            "semester": 4,
+            "code": "ECO0404",
+            "key": "ECO0404",
+            "name": "ECONOMETRIA I",
+            "relation": "ECO0404",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0113",
+              "ECO0302",
+              "MTM0103"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 29,
+            "semester": 4,
+            "code": "ADM0307",
+            "key": "ADM0307",
+            "name": "FINANZAS I",
+            "relation": "ADM0307",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0112"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 30,
+            "semester": 5,
+            "code": "ECO0503",
+            "key": "ECO0503",
+            "name": "ECONOMETRIA II",
+            "relation": "ECO0503",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ECO0404"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 31,
+            "semester": 5,
+            "code": "ADM0308",
+            "key": "ADM0308",
+            "name": "FINANZAS II",
+            "relation": "ADM0308",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0307"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 32,
+            "semester": 5,
+            "code": "CEP0005",
+            "key": "CEP0005",
+            "name": "B1+ COMMUNICATIVE ENGLISH",
+            "relation": "CEP0005",
+            "credits": 5,
+            "hours": 96,
+            "prereqs": [
+              "CEP0004"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 33,
+            "semester": 5,
+            "code": "ECO0502",
+            "key": "ECO0502",
+            "name": "MACROECONOMIA I",
+            "relation": "ECO0502",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "CEP0004",
+              "ECO0102"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 34,
+            "semester": 5,
+            "code": "DRO0426",
+            "key": "DRO0426",
+            "name": "DERECHO EMPRESARIAL II",
+            "relation": "DRO0426",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 35,
+            "semester": 5,
+            "code": "MAR0325",
+            "key": "MAR0325",
+            "name": "ORATORIA Y NEGOCIACION",
+            "relation": "MAR0325",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 36,
+            "semester": 6,
+            "code": "ECO0601",
+            "key": "ECO0601",
+            "name": "MACROECONOMIA II",
+            "relation": "ECO0601",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ECO0502",
+              "MTM0103"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 37,
+            "semester": 6,
+            "code": "MAR0403",
+            "key": "MAR0403",
+            "name": "COMERCIO INTERNACIONAL",
+            "relation": "MAR0403",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0307"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 38,
+            "semester": 6,
+            "code": "ADM0310",
+            "key": "ADM0310",
+            "name": "PRESUPUESTO",
+            "relation": "ADM0310",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0307"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 39,
+            "semester": 6,
+            "code": "CEP0006",
+            "key": "CEP0006",
+            "name": "B2 COMMUNICATIVE ENGLISH",
+            "relation": "CEP0006",
+            "credits": 5,
+            "hours": 96,
+            "prereqs": [
+              "CEP0005"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 40,
+            "semester": 6,
+            "code": "ECO0301",
+            "key": "ECO0301",
+            "name": "HISTORIA DEL PENSAMIENTO ECONOMICO",
+            "relation": "ECO0301",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 41,
+            "semester": 7,
+            "code": "ECO0701",
+            "key": "ECO0701",
+            "name": "BANCA Y ECONOMIA MONETARIA",
+            "relation": "ECO0701",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ECO0601"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 42,
+            "semester": 7,
+            "code": "EMP0402",
+            "key": "EMP0402",
+            "name": "EMPRENDEDORES",
+            "relation": "EMP0402",
+            "credits": 4,
+            "hours": 64,
+            "prereqs": [
+              "ADM0308",
+              "ADM0310",
+              "CEP0006"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 43,
+            "semester": 7,
+            "code": "ELE0101",
+            "key": "ELE0101",
+            "name": "ELECTIVA I",
+            "relation": "ELE0101",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 44,
+            "semester": 7,
+            "code": "ADM0217",
+            "key": "ADM0217",
+            "name": "INVESTIGACION DE OPERACIONES",
+            "relation": "ADM0217",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "MTM0103"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 45,
+            "semester": 7,
+            "code": "ECO0703",
+            "key": "ECO0703",
+            "name": "DESARROLLO ECONOMICO",
+            "relation": "ECO0703",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ECO0502"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 46,
+            "semester": 8,
+            "code": "IND0314",
+            "key": "IND0314",
+            "name": "DISEÑO DE SISTEMAS DE PRODUCCION",
+            "relation": "IND0314",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0217"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 47,
+            "semester": 8,
+            "code": "ADM0468",
+            "key": "ADM0468",
+            "name": "HUMAN RESOURCES MANAGEMENT",
+            "relation": "ADM0468",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0110",
+              "CEP0006"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 48,
+            "semester": 8,
+            "code": "ELE0102",
+            "key": "ELE0102",
+            "name": "ELECTIVA II",
+            "relation": "ELE0102",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 49,
+            "semester": 8,
+            "code": "PRP0401",
+            "key": "PRP0401",
+            "name": "PRACTICAS PROFESIONALES",
+            "relation": "PRP0401",
+            "credits": 13,
+            "hours": 400,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 50,
+            "semester": 8,
+            "code": "IND0408",
+            "key": "IND0408",
+            "name": "GESTION DE LA CALIDAD",
+            "relation": "IND0408",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0217"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 51,
+            "semester": 9,
+            "code": "ADM0467",
+            "key": "ADM0467",
+            "name": "CORPORATE STRATEGY",
+            "relation": "ADM0467",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "ADM0110",
+              "CEP0006"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 52,
+            "semester": 9,
+            "code": "ECO0702",
+            "key": "ECO0702",
+            "name": "ECONOMIA DEL MEDIO AMBIENTE",
+            "relation": "ECO0702",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [
+              "MAR0403"
+            ],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 53,
+            "semester": 9,
+            "code": "ELE0103",
+            "key": "ELE0103",
+            "name": "ELECTIVA III",
+            "relation": "ELE0103",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 54,
+            "semester": 9,
+            "code": "ADM0464",
+            "key": "ADM0464",
+            "name": "RESPONSABILIDAD SOCIAL",
+            "relation": "ADM0464",
+            "credits": 3,
+            "hours": 48,
+            "prereqs": [],
+            "coreqs": []
+          },
+          {
+            "sourceIndex": 55,
+            "semester": 10,
+            "code": "ECE0101",
+            "key": "ECE0101",
+            "name": "ELECTIVA CULMINACION DE ESTUDIO",
+            "relation": "ECE0101",
+            "credits": 10,
+            "hours": 160,
+            "prereqs": [],
+            "coreqs": []
+          }
+        ]
+      },
+      null
+    ],
+    "taken": {},
+    "grades": {},
+    "careerRecords": [
+      {
+        "identity": "uam_24-LECO10",
+        "grades": {},
+        "taken": {},
+        "history": {},
+        "unmappedHistory": []
+      },
+      null
+    ],
+    "events": [],
+    "scheduleCareer": 0,
+    "currentCoursesByPlan": {
+      "uam_24-LECO10::0": [
+        "CYL0101"
+      ]
+    },
+    "active": 0,
+    "view": "rendimiento",
+    "filter": "all",
+    "reqScope": "pending",
+    "passGrade": 70,
+    "autoApprove": true,
+    "honorScale": "official2023",
+    "includeCnvCra": false,
+    "tasks": [],
+    "studyLog": [],
+    "studyDailyGoal": 60,
+    "studySelection": {
+      "career": "",
+      "semester": "",
+      "course": ""
+    },
+    "academicExtras": {
+      "exams": [],
+      "notes": [],
+      "goals": []
+    }
+  },
+  "migrado_desde": "base local antigua",
+  "actualizado": 1795896042
+}

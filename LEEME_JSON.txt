@@ -1,0 +1,40 @@
+RUTA ACADÉMICA — VERSIÓN JSON
+================================
+
+1. Abrí la carpeta app en VS Code.
+2. Ejecutá en la terminal: python3 servidor.py
+3. Abrí login.html con Go Live en http://127.0.0.1:5500/login.html
+4. Iniciá sesión con tu cuenta anterior (se migraron las dos cuentas del ZIP).
+5. Entrá a «Simulador de rendimiento» desde el menú lateral.
+
+ALMACENAMIENTO
+- datos/indice_usuarios.json : vincula los correos con identificadores anónimos.
+- datos_usuarios/<id>.json : cuenta individual con contraseña protegida mediante
+  PBKDF2-HMAC-SHA256 + sal, sesiones, datos de perfil y estado académico completo.
+- Los estados académicos incluyen los planes cargados, materias aprobadas,
+  notas, horarios, tareas y progreso; no se crean materias para las pruebas.
+- El servidor NO utiliza SQL ni SQLite. La base SQLite antigua no se incluye.
+
+SIMULADOR
+- El menú lateral contiene «Simulador de rendimiento».
+- La simulación no crea asignaturas, cursos o archivos académicos. Usa enteros
+  virtuales, un diccionario de índices y una cadena de recorrido BFS.
+- BFS visita COMO MÁXIMO 10,000 posiciones para evitar que la app se bloquee,
+  incluso si N=500,000; se muestra este límite con los resultados.
+- CSV de resultados exportable desde la propia interfaz.
+- También disponible desde terminal: python3 simulador_busqueda.py --n 10000
+- Son micropruebas de algoritmos, no una prueba de carga de toda la aplicación.
+
+PROTECCIÓN DE DATOS
+- Nunca publiques las carpetas datos/ ni datos_usuarios/ en GitHub.
+- Esta entrega contiene las cuentas/datos migrados desde tu ZIP original.
+- En la computadora actual, conserva los JSON en un lugar privado y respáldalos.
+- Las contraseñas se guardan como hashes con sal; no como texto plano.
+- La foto del perfil se guarda como imagen Base64 en el JSON privado del usuario.
+  Su copia local queda asociada al identificador de la cuenta.
+- No abras el HTML con file://; usá Go Live y el servidor Python.
+
+IMPORTANTE
+- El almacenamiento JSON está diseñado para la ejecución local de este proyecto.
+  Para producción multiusuario sería necesario reforzar el despliegue, HTTPS,
+  control de accesos, copias de seguridad y concurrencia entre procesos.

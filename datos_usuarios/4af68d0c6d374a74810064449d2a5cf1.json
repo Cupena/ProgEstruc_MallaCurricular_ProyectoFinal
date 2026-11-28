@@ -1,0 +1,64 @@
+{
+  "id": "4af68d0c6d374a74810064449d2a5cf1",
+  "nombre": "Pepe",
+  "correo": "pepe@uamv.edu.ni",
+  "seguridad": {
+    "sal": "4d527357463ae8f994432b1bc11b550f",
+    "clave_hash": "f3fafeb7ed5b2da9ab8c52bbb3f74dd756c559cc57beec0d91dd7dd68933e946",
+    "iteraciones": 310000
+  },
+  "creado": 1795612569,
+  "sesiones": [],
+  "perfil": {
+    "name": "Pepe",
+    "subtitle": "Estudiante universitario",
+    "career": "",
+    "semester": "",
+    "status": "",
+    "bio": "",
+    "avatarStyle": "rounded"
+  },
+  "estado_academico": {
+    "careers": [
+      null,
+      null
+    ],
+    "taken": {},
+    "grades": {},
+    "careerRecords": [
+      {
+        "identity": "",
+        "grades": {},
+        "taken": {},
+        "history": {},
+        "unmappedHistory": []
+      },
+      null
+    ],
+    "events": [],
+    "scheduleCareer": null,
+    "currentCoursesByPlan": {},
+    "active": 0,
+    "view": "inicio",
+    "filter": "all",
+    "reqScope": "pending",
+    "passGrade": 70,
+    "autoApprove": true,
+    "honorScale": "official2023",
+    "includeCnvCra": false,
+    "tasks": [],
+    "studyLog": [],
+    "studyDailyGoal": 60,
+    "studySelection": {
+      "career": "",
+      "semester": "",
+      "course": ""
+    },
+    "academicExtras": {
+      "exams": [],
+      "notes": [],
+      "goals": []
+    }
+  },
+  "migrado_desde": "base local antigua"
+}
