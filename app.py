@@ -45,7 +45,7 @@ def current():
     # Obtenemos y devolvemos la carrera seleccionada actualmente.
     return m.carrera_actual()
 
-
+#
 def serialize(materia):
     # Convertimos la información de una materia en un diccionario que posteriormente podrá enviarse al frontend como JSON.
     return {
