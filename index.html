@@ -10,7 +10,7 @@
 (() => {
   async function inicializar() {
     try {
-      const respuesta = await fetch('http://127.0.0.1:5000/api/bootstrap', {credentials:'include', cache:'no-store'});
+      const respuesta = await fetch('http://127.0.0.1:5050/api/bootstrap', {credentials:'include', cache:'no-store'});
       if (!respuesta.ok) throw new Error('Sesión no disponible');
       const info = await respuesta.json();
       if (!info.usuario?.id) throw new Error('Usuario inválido');
@@ -29,7 +29,7 @@
         document.body.appendChild(script);
       });
       window.RutaLogout = async () => {
-        try { await fetch('http://127.0.0.1:5000/api/auth/logout', {method:'POST',credentials:'include'}); }
+        try { await fetch('http://127.0.0.1:5050/api/auth/logout', {method:'POST',credentials:'include'}); }
         finally { location.replace('login.html'); }
       };
       document.getElementById('ra-auth-guard')?.remove();

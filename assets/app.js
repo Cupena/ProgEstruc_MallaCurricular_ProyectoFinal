@@ -45,7 +45,7 @@
   }
   function saveProfile() {
     try {
-      fetch('http://127.0.0.1:5000/api/perfil', {method:'POST',credentials:'include',
+      fetch('http://127.0.0.1:5050/api/perfil', {method:'POST',credentials:'include',
         headers:{'Content-Type':'application/json'},body:JSON.stringify({perfil:profile})})
         .then(r=>{if(!r.ok)console.warn('No se pudo guardar el perfil en JSON')})
         .catch(e=>console.warn('Perfil no sincronizado',e));
@@ -139,7 +139,7 @@
         lector.readAsDataURL(file);
       });
     }
-    const response = await fetch('http://127.0.0.1:5000/api/perfil', {
+    const response = await fetch('http://127.0.0.1:5050/api/perfil', {
       method:'POST', credentials:'include', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({perfil:{foto_base64:encoded}})
     });
@@ -845,7 +845,7 @@ window.PlanParser = (() => {
     const snapshot = latest;
     latest = null;
     try {
-      const response = await fetch('http://127.0.0.1:5000/api/sincronizar', {
+      const response = await fetch('http://127.0.0.1:5050/api/sincronizar', {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(snapshot)
       });
@@ -2206,7 +2206,7 @@ window.PlanParser = (() => {
     boton.disabled = true;
     panel.innerHTML = '<h3>Midiendo tiempos...</h3><p>Se ejecutan las pruebas en Python sin crear materias. Si eliges valores muy altos, pueden requerir bastante tiempo y memoria.</p>';
     try {
-      const respuesta = await fetch('http://127.0.0.1:5000/api/simulacion', {
+      const respuesta = await fetch('http://127.0.0.1:5050/api/simulacion', {
         method: 'POST', credentials: 'include', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({cantidad, repeticiones, conectar_todos: conectarTodos})
       });
@@ -4089,7 +4089,7 @@ window.PlanParser = (() => {
       let r;
       try {
         const pages = await PlanParser.extractPages(file);
-        const response = await fetch('http://127.0.0.1:5000/api/importar-plan', {
+        const response = await fetch('http://127.0.0.1:5050/api/importar-plan', {
           method: 'POST', credentials: 'include',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({pages})
@@ -5047,7 +5047,7 @@ apply();save();
     if (e.target.closest('[data-action="logout"]')) {
       e.preventDefault();
       if (window.RutaLogout) window.RutaLogout();
-      else fetch('http://127.0.0.1:5000/api/auth/logout', { method: 'POST', credentials: 'include' })
+      else fetch('http://127.0.0.1:5050/api/auth/logout', { method: 'POST', credentials: 'include' })
         .finally(() => location.replace('login.html'));
       return;
     }
@@ -5062,6 +5062,19 @@ apply();save();
   });
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+  window.addEventListener('ruta:estado-actualizado', (ev) => {
+    const nextState = ev && ev.detail && typeof ev.detail === 'object' ? ev.detail : null;
+    if (!nextState) return;
+    Object.assign(state, nextState);
+    if (!Array.isArray(state.careers) || state.careers.length !== 2) state.careers = [null, null];
+    if (!state.grades || typeof state.grades !== 'object') state.grades = {};
+    if (!state.taken || typeof state.taken !== 'object') state.taken = {};
+    if (!state.careerRecords || !Array.isArray(state.careerRecords)) state.careerRecords = [];
+    window.RutaBootstrapState = state;
+    render();
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDrawer, { once: true });
   else setupDrawer();
 })();

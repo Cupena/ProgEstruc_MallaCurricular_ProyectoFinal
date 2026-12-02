@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const API_CHAT = 'http://127.0.0.1:5000/api/chat';
+  const API_CHAT = 'http://127.0.0.1:5050/api/chat';
   const STORE_KEY = 'rutaAcademica.v3.local';
   const API_KEY_STORAGE = 'rutaAcademica.geminiKey';
 
@@ -135,7 +135,19 @@
         return;
       }
 
+      const debeRecargar = Boolean(data.accion);
+      if (data.state && typeof data.state === 'object') {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(data.state));
+          window.RutaBootstrapState = data.state;
+        } catch {}
+      }
       appendMessage(data.respuesta, 'bot');
+      if (debeRecargar) {
+        setTimeout(() => {
+          window.location.reload();
+        }, 700);
+      }
       history.push({ role: 'user', text });
       history.push({ role: 'model', text: data.respuesta });
     } catch (err) {

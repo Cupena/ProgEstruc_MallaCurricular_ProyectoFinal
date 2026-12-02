@@ -6,7 +6,7 @@ from academico import evaluar, alternar_cursada
 from grafo_requisitos import crear_grafo, ruta_requisitos
 from cola_enlazada import recorrido_bfs
 from simulador_rendimiento import ejecutar
-from chatbot_academico import consultar_chatbot
+from chatbot_academico import consultar_chatbot, aplicar_accion_academica
 from autenticacion import (preparar_archivos, registrar, autenticar, crear_sesion,
                            usuario_actual, cerrar_sesion, cookie_sesion, cookie_borrada,
                            leer_estado, guardar_estado, leer_perfil, guardar_perfil)
@@ -15,7 +15,7 @@ BASE = Path(__file__).resolve().parent
 MAX_BYTES = 18 * 1024 * 1024
 ALLOWED_ORIGINS = {'http://127.0.0.1:5500', 'http://localhost:5500',
                    'http://127.0.0.1:5501', 'http://localhost:5501',
-                   'http://127.0.0.1:5000', 'http://localhost:5000'}
+                   'http://127.0.0.1:5050', 'http://localhost:5050'}
 
 
 def responder(start_response, status, payload, origin=None, cookie=None):
@@ -89,7 +89,7 @@ def aplicacion(environ, start_response):
         if ruta == '/api/chat':
             estado_actual = leer_estado(uid) or (datos.get('state') if isinstance(datos.get('state'), dict) else {})
             perfil_actual = leer_perfil(uid)
-            respuesta = consultar_chatbot(
+            respuesta_raw = consultar_chatbot(
                 mensaje_usuario=datos.get('mensaje'),
                 historial=datos.get('historial'),
                 usuario=usuario,
@@ -97,7 +97,10 @@ def aplicacion(environ, start_response):
                 state=estado_actual,
                 api_key=datos.get('apiKey', '')
             )
-            result = {'ok': True, 'respuesta': respuesta}
+            respuesta_limpia, accion, estado_actualizado = aplicar_accion_academica(estado_actual, respuesta_raw)
+            if accion is not None:
+                guardar_estado(uid, estado_actualizado)
+            result = {'ok': True, 'respuesta': respuesta_limpia, 'accion': accion, 'state': estado_actualizado if accion is not None else None}
         elif ruta == '/api/perfil':
             result = {'perfil': guardar_perfil(uid, datos.get('perfil'))}
         elif ruta == '/api/simulacion':
@@ -135,8 +138,8 @@ def aplicacion(environ, start_response):
 
 def iniciar():
     preparar_archivos()
-    with make_server('127.0.0.1', 5000, aplicacion) as server:
-        print('Ruta Académica con JSON: http://127.0.0.1:5000/api/salud', flush=True)
+    with make_server('127.0.0.1', 5050, aplicacion) as server:
+        print('Ruta Académica con JSON: http://127.0.0.1:5050/api/salud', flush=True)
         print('Abrí login.html con Go Live (puerto 5500).', flush=True)
         try:
             server.serve_forever()

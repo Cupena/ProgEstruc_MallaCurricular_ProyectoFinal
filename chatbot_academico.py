@@ -124,6 +124,13 @@ def consultar_chatbot(mensaje_usuario: str, historial: list, usuario: dict, perf
         "5. Habla en español de forma natural, cercana y conversacional, como un asesor universitario real.\n"
         "6. NO uses formato Markdown (nada de asteriscos **, *, #, guiones de lista ni corchetes). Escribe en párrafos cortos y fluidos; si enumeras varias materias, sepáralas con comas o saltos de línea simples.\n"
         "7. Evita sonar como ficha técnica: no repitas estados en mayúsculas (di 'ya la tienes disponible' en vez de 'en estado DISPONIBLE') y responde directo a lo que te preguntan sin relleno innecesario.\n\n"
+        "8. ORDENES DE CURSADA Y 3 CORTES: Si el estudiante pide marcar una materia como cursada o aprobada:\n"
+        "   - Identifica la materia exacta en su plan activo (código o nombre).\n"
+        "   - Pide las notas de los 3 cortes (Corte 1, Corte 2 y Corte 3, del 0 al 100) si aún no te las ha dado completas.\n"
+        "   - Cuando ya tengas las 3 notas [n1, n2, n3], calcula el promedio y aplica la regla: si promedio >= 70, queda APROBADA; si promedio < 70, queda NO APROBADA (no la marques como aprobada).\n"
+        "   - Solo cuando tengas las 3 notas numéricas válidas, incluye al final de tu respuesta una línea exacta con este formato JSON:\n"
+        "     [[ACCION_ACADEMICA: {\"tipo\": \"registrar_tres_cortes\", \"key\": \"CODIGO_MATERIA\", \"cortes\": [n1, n2, n3]}]]\n"
+        "   - Si aún faltan notas de alguno de los 3 cortes, NO incluyas [[ACCION_ACADEMICA: ...]]; pide las notas que falten de forma natural.\n\n"
         f"{contexto_academico}"
     )
 
@@ -167,3 +174,81 @@ def consultar_chatbot(mensaje_usuario: str, historial: list, usuario: dict, perf
         raise RuntimeError(f"Error de API ({e.code}): {detalle[:200]}") from e
     except urllib.error.URLError as e:
         raise RuntimeError(f"No se pudo conectar con el servicio de IA: {e.reason}") from e
+
+import re as _re
+from academico import APROBACION as _APROBACION, cursos as _cursos, registros as _registros, evaluar as _evaluar
+
+
+def _resolver_key_curso(state: dict, ci: int, raw_key: str):
+    lista = _cursos(state, ci)
+    limpio = str(raw_key or "").strip().upper()
+    for c in lista:
+        if str(c.get("key") or "").strip().upper() == limpio or str(c.get("code") or "").strip().upper() == limpio:
+            return c.get("key")
+    norm = " ".join(_re.findall(r"[a-z0-9]+", str(raw_key or "").lower()))
+    for c in lista:
+        cnorm = " ".join(_re.findall(r"[a-z0-9]+", str(c.get("name") or "").lower()))
+        if norm and (cnorm == norm or norm in cnorm):
+            return c.get("key")
+    return None
+
+
+def aplicar_accion_academica(state: dict, respuesta_cruda: str):
+    """Extrae [[ACCION_ACADEMICA: ...]], aplica la regla de 3 cortes (>=70 aprueba) y devuelve (texto_limpio, accion_info, state_actualizado)."""
+    if not isinstance(state, dict):
+        return respuesta_cruda, None, state
+
+    match = _re.search(r"\[\[ACCION_ACADEMICA:\s*(\{.*?\})\s*\]\]", respuesta_cruda, flags=_re.DOTALL)
+    if not match:
+        return respuesta_cruda.strip(), None, state
+
+    texto_limpio = (respuesta_cruda[:match.start()] + respuesta_cruda[match.end():]).strip()
+    try:
+        payload = json.loads(match.group(1))
+    except Exception:
+        return texto_limpio, None, state
+
+    if payload.get("tipo") != "registrar_tres_cortes":
+        return texto_limpio, None, state
+
+    cortes_raw = payload.get("cortes")
+    if not isinstance(cortes_raw, list) or len(cortes_raw) != 3:
+        return texto_limpio, None, state
+
+    try:
+        cortes = [round(min(100.0, max(0.0, float(x))), 2) for x in cortes_raw]
+    except (TypeError, ValueError):
+        return texto_limpio, None, state
+
+    ci = int(state.get("active") or 0)
+    key = _resolver_key_curso(state, ci, payload.get("key"))
+    if not key:
+        return texto_limpio, None, state
+
+    promedio = round(sum(cortes) / 3.0, 2)
+    aprobada = promedio >= _APROBACION
+
+    recs = _registros(state)
+    rec = recs[ci]
+    rec["grades"][key] = cortes
+    if aprobada:
+        rec["taken"][key] = True
+        planid = str(((_planes(state)[ci] or {}).get("recordIdentity") or (_planes(state)[ci] or {}).get("planCode") or f"personal-{ci}")) + f"::{ci}"
+        actuales = (state.get("currentCoursesByPlan") or {}).get(planid)
+        if isinstance(actuales, list):
+            actuales[:] = [m for m in actuales if m != key]
+    else:
+        rec["taken"].pop(key, None)
+
+    state["careerRecords"] = recs
+    state["taken"] = recs[ci]["taken"]
+    _evaluar(state)
+
+    accion = {
+        "key": key,
+        "cortes": cortes,
+        "promedio": promedio,
+        "aprobada": aprobada,
+        "umbral": _APROBACION,
+    }
+    return texto_limpio, accion, state

@@ -1,7 +1,7 @@
 /* Login: presentación y eventos en JavaScript; contraseñas/sesiones en Python. */
 (() => {
   'use strict';
-  const API = 'http://127.0.0.1:5000/api/auth';
+  const API = 'http://127.0.0.1:5050/api/auth';
   const $ = id => document.getElementById(id);
   let registro = false;
   const emailValido = value => /^[^\s@]+@uamv\.edu\.ni$/i.test(value.trim());
