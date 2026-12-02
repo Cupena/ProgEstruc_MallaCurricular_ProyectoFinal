@@ -143,7 +143,28 @@
         } catch {}
       }
       appendMessage(data.respuesta, 'bot');
-      if (debeRecargar) {
+      if (data.accion && data.accion.tipo === 'exportar_pdf') {
+        if (typeof window.exportPlanPDF === 'function') {
+          window.exportPlanPDF();
+        } else {
+          const pdfUrl = data.accion.url || 'http://127.0.0.1:5050/api/exportar-pdf';
+          fetch(pdfUrl, { credentials: 'include' })
+            .then((r) => r.ok ? r.blob() : Promise.reject(new Error('No se pudo generar el PDF')))
+            .then((blob) => {
+              const urlObj = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = urlObj;
+              a.download = 'ruta-academica-reporte.pdf';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(urlObj), 2000);
+            })
+            .catch(() => {
+              appendMessage('No pude descargar el PDF automáticamente. Revisa que hayas iniciado sesión.', 'bot');
+            });
+        }
+      } else if (debeRecargar) {
         setTimeout(() => {
           window.location.reload();
         }, 700);

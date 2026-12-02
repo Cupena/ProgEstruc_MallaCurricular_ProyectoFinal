@@ -3319,6 +3319,7 @@
   }
 
   async function exportPlanPDF() {
+  window.exportPlanPDF = exportPlanPDF;
     const c = cur();
     if (!c) return toast('Carga una malla curricular antes de exportar el PDF.', 'err');
     toast('Generando PDF de la malla...');

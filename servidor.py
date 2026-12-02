@@ -6,7 +6,7 @@ from academico import evaluar, alternar_cursada
 from grafo_requisitos import crear_grafo, ruta_requisitos
 from cola_enlazada import recorrido_bfs
 from simulador_rendimiento import ejecutar
-from chatbot_academico import consultar_chatbot, aplicar_accion_academica
+from chatbot_academico import consultar_chatbot, aplicar_accion_academica, generar_pdf_academico
 from autenticacion import (preparar_archivos, registrar, autenticar, crear_sesion,
                            usuario_actual, cerrar_sesion, cookie_sesion, cookie_borrada,
                            leer_estado, guardar_estado, leer_perfil, guardar_perfil)
@@ -81,6 +81,20 @@ def aplicacion(environ, start_response):
             return responder(start_response, '200 OK', {'usuario': usuario, 'state': leer_estado(uid), 'perfil': leer_perfil(uid)}, origin)
         if metodo == 'GET' and ruta == '/api/estado':
             return responder(start_response, '200 OK', {'state': leer_estado(uid)}, origin)
+        if metodo == 'GET' and ruta == '/api/exportar-pdf':
+            pdf_bytes = generar_pdf_academico(usuario, leer_perfil(uid), leer_estado(uid))
+            headers = [
+                ('Content-Type', 'application/pdf'),
+                ('Content-Disposition', 'attachment; filename="ruta-academica-reporte.pdf"'),
+                ('Content-Length', str(len(pdf_bytes))),
+                ('X-Content-Type-Options', 'nosniff'),
+            ]
+            if origin in ALLOWED_ORIGINS:
+                headers.append(('Access-Control-Allow-Origin', origin))
+                headers.append(('Access-Control-Allow-Credentials', 'true'))
+                headers.append(('Vary', 'Origin'))
+            start_response('200 OK', headers)
+            return [pdf_bytes]
         if metodo == 'GET' and ruta == '/api/perfil':
             return responder(start_response, '200 OK', {'perfil': leer_perfil(uid)}, origin)
         if metodo != 'POST' or ruta not in ('/api/perfil', '/api/simulacion', '/api/sincronizar', '/api/evaluar', '/api/alternar-materia', '/api/grafo', '/api/chat'):
@@ -97,7 +111,7 @@ def aplicacion(environ, start_response):
                 state=estado_actual,
                 api_key=datos.get('apiKey', '')
             )
-            respuesta_limpia, accion, estado_actualizado = aplicar_accion_academica(estado_actual, respuesta_raw)
+            respuesta_limpia, accion, estado_actualizado = aplicar_accion_academica(estado_actual, respuesta_raw, datos.get('mensaje', ''))
             if accion is not None:
                 guardar_estado(uid, estado_actualizado)
             result = {'ok': True, 'respuesta': respuesta_limpia, 'accion': accion, 'state': estado_actualizado if accion is not None else None}
