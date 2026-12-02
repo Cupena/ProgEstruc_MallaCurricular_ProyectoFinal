@@ -27,8 +27,8 @@
 /* Personalización local sin inicio de sesión */
 (() => {
   'use strict';
-  const THEME_KEY='rutaAcademica.theme.local',PROFILE_KEY='rutaAcademica.profile.local',LEGACY_THEME_PREFIX='rutaAcademica.theme.',LEGACY_SESSION_KEY='rutaAcademica.session.cif',LEGACY_USERS_KEY='rutaAcademica.auth.v1';
-  const DB='rutaAcademicaMedia',MEDIA_STORE='wallpapers',AVATAR_KEY='profile-avatar';
+  const THEME_KEY='rutaAcademica.theme.local',PROFILE_KEY='rutaAcademica.profile.'+(window.RutaUsuario?.id||'no-user'),LEGACY_THEME_PREFIX='rutaAcademica.theme.',LEGACY_SESSION_KEY='rutaAcademica.session.cif',LEGACY_USERS_KEY='rutaAcademica.auth.v1';
+  const DB='rutaAcademicaMedia',MEDIA_STORE='wallpapers',AVATAR_KEY='profile-avatar-'+(window.RutaUsuario?.id||'no-user');
   function legacyCif(){try{const s=String(sessionStorage.getItem(LEGACY_SESSION_KEY)||'').trim().toUpperCase();if(s)return s;const u=JSON.parse(localStorage.getItem(LEGACY_USERS_KEY)||'{}')||{},k=Object.keys(u);return k.length===1?String(k[0]).trim().toUpperCase():''}catch{return''}}
   try{if(!localStorage.getItem(THEME_KEY)){const cif=legacyCif();if(cif){const old=localStorage.getItem(LEGACY_THEME_PREFIX+encodeURIComponent(cif));if(old)localStorage.setItem(THEME_KEY,old)}}}catch{}
   const DEFAULT_THEME={primary:'#0099A8',accent:'#0099A8',bg:'#f0f8f9',card:'#ffffff',text:'#092b43',muted:'#486779',border:'#b9d9dd',sidebar:'#0099A8',sidebarText:'#05263d',topbar:'#0099A8',button:'#0099A8',tableHead:'#0099A8',taken:'#073a58',available:'#ffffff',blocked:'#eaf0f1',success:'#06846d',warning:'#996410',danger:'#c44559',schedule1:'#0f4c81',schedule2:'#0099A8',schedule3:'#49657f',fab:'#0099A8',radius:18,compact:false,shadows:true,accessible:false,autoMode:false};
@@ -37,7 +37,7 @@
   function rgbToHex({r,g,b}){return'#'+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('')}function mix(h,t,w){const a=hexToRgb(h),b=hexToRgb(t);return rgbToHex({r:a.r+(b.r-a.r)*w,g:a.g+(b.g-a.g)*w,b:a.b+(b.b-a.b)*w})}function contrastText(h){const{r,g,b}=hexToRgb(h);return(r*299+g*587+b*114)/1000>150?'#111827':'#fff'}
   function loadTheme(){let old;try{old=JSON.parse(localStorage.getItem(THEME_KEY)||'{}')}catch{}return {...DEFAULT_THEME,accessible:!!old?.accessible}}function saveTheme(t){try{localStorage.setItem(THEME_KEY,JSON.stringify(t))}catch{}}function loadProfile() {
     try {
-      const saved = JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}');
+      const saved = window.RutaBootstrapProfile || {};
       const loaded = {...DEFAULT_PROFILE,...saved};
       if (loaded.name === 'Mi perfil') loaded.name = DEFAULT_PROFILE.name;
       return loaded;
@@ -45,7 +45,10 @@
   }
   function saveProfile() {
     try {
-      localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+      fetch('http://127.0.0.1:5000/api/perfil', {method:'POST',credentials:'include',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({perfil:profile})})
+        .then(r=>{if(!r.ok)console.warn('No se pudo guardar el perfil en JSON')})
+        .catch(e=>console.warn('Perfil no sincronizado',e));
       return true;
     } catch { return false; }
   }
@@ -126,6 +129,31 @@
     q('removeProfilePhoto').hidden = !avatarUrl;
   }
 
+  async function guardarFotoServidor(file) {
+    let encoded = null;
+    if (file) {
+      encoded = await new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result);
+        lector.onerror = () => reject(lector.error);
+        lector.readAsDataURL(file);
+      });
+    }
+    const response = await fetch('http://127.0.0.1:5000/api/perfil', {
+      method:'POST', credentials:'include', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({perfil:{foto_base64:encoded}})
+    });
+    if (!response.ok) throw new Error('No se pudo guardar la foto en JSON');
+  }
+  function fotoDeJSON(dataUrl) {
+    if (!dataUrl || !/^data:image\/(png|jpeg|webp);base64,/.test(dataUrl)) return null;
+    const [header, base64] = dataUrl.split(',');
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+    return new Blob([bytes], {type:header.slice(5,-7)});
+  }
+
   function updateAvatar(blob) {
     const previous = avatarUrl;
     avatarUrl = blob ? URL.createObjectURL(blob) : '';
@@ -142,7 +170,7 @@
     photoBusy = true;
     for (const id of ['chooseProfilePhoto','removeProfilePhoto','resetProfileStyle']) q(id).disabled = true;
     mediaQueue = mediaQueue.then(change).then(() => feedback(message))
-      .catch(() => feedback('No se pudo guardar la foto en este navegador.'))
+      .catch(() => feedback('No se pudo guardar la foto en el archivo JSON del usuario.'))
       .finally(() => {
         photoBusy = false;
         for (const id of ['chooseProfilePhoto','removeProfilePhoto','resetProfileStyle']) q(id).disabled = false;
@@ -250,11 +278,13 @@
       return;
     }
     queuePhotoUpdate(async()=>{
+      await guardarFotoServidor(file);
       await mediaPut(AVATAR_KEY,file);
       updateAvatar(file);
     },'Foto actualizada');
   });
   q('removeProfilePhoto').addEventListener('click',()=>queuePhotoUpdate(async()=>{
+    await guardarFotoServidor(null);
     await mediaDelete(AVATAR_KEY);
     updateAvatar(null);
   },'Foto eliminada'));
@@ -265,6 +295,7 @@
     renderProfileText(true);
     queuePhotoUpdate(async()=>{
       if (avatarUrl) {
+        await guardarFotoServidor(null);
         await mediaDelete(AVATAR_KEY);
         updateAvatar(null);
       }
@@ -272,7 +303,11 @@
   });
   q('themeAccessible').addEventListener('change',e=>patchTheme({accessible:e.target.checked}));
   renderProfileText(true);
-  mediaQueue = mediaGet(AVATAR_KEY).then(updateAvatar).catch(()=>syncProfilePhoto());
+  mediaQueue = Promise.resolve().then(async()=>{
+    const foto = fotoDeJSON(window.RutaBootstrapProfile?.foto_base64);
+    if (foto) { await mediaPut(AVATAR_KEY,foto); updateAvatar(foto); }
+    else { await mediaDelete(AVATAR_KEY); updateAvatar(null); }
+  }).catch(()=>syncProfilePhoto());
 })();
 
 ;
@@ -811,7 +846,7 @@ window.PlanParser = (() => {
     latest = null;
     try {
       const response = await fetch('http://127.0.0.1:5000/api/sincronizar', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(snapshot)
       });
       if (!response.ok) throw new Error('Servidor académico ' + response.status);
@@ -851,7 +886,7 @@ window.PlanParser = (() => {
 (() => {
   'use strict';
 
-  const UAM_CATALOG = Object.freeze(JSON.parse(document.getElementById('uam-catalog-offline').textContent));
+  const UAM_CATALOG = Object.freeze((window.__UAM_CATALOG || []));
   const catalogById = (id) => UAM_CATALOG.find(p => p.id === id);
   const catalogForCareer = (c) => c && UAM_CATALOG.find(p => { const file = String(c.fileName || '').trim().toLowerCase().replace(/\(1\)(?=\.pdf$)/,''); const sourceFile = p.filename.toLowerCase().replace(/\(1\)(?=\.pdf$)/,''); return p.id === c.sourceCatalogId || (c.planCode && p.planCode === c.planCode) || (file && file === sourceFile); });
   const INDUSTRIAL_PLAN = '25-LTEC01';
@@ -940,20 +975,9 @@ window.PlanParser = (() => {
     };
   }
 
-  const STORE = 'rutaAcademica.v3.local';
-  /* Migración automática desde la versión con login para no perder progreso. */
-  try {
-    if (!localStorage.getItem(STORE)) {
-      let cif = String(sessionStorage.getItem('rutaAcademica.session.cif') || '').trim().toUpperCase();
-      if (!cif) {
-        try { const users = JSON.parse(localStorage.getItem('rutaAcademica.auth.v1') || '{}') || {}; const keys = Object.keys(users); if (keys.length === 1) cif = String(keys[0]).trim().toUpperCase(); } catch {}
-      }
-      const sources = [];
-      if (cif) sources.push('rutaAcademica.v3.' + encodeURIComponent(cif));
-      sources.push('rutaAcademica.guest', 'rutaAcademica.v2', 'rutaAcademica.v1');
-      for (const key of sources) { const legacy = localStorage.getItem(key); if (legacy) { localStorage.setItem(STORE, legacy); break; } }
-    }
-  } catch {}
+  // Se preserva el estado únicamente en el JSON privado del usuario.
+  // No se reutiliza la caché antigua compartida del navegador.
+  const STORE = 'rutaAcademica.usuario.' + (window.RutaUsuario?.id || 'sin-sesion');
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const keyOf = code => String(code).toUpperCase().replace(/[\s\-._]/g, '');
@@ -1034,10 +1058,8 @@ window.PlanParser = (() => {
   });
 
   const load = () => {
-    try {
-      const own = localStorage.getItem(STORE);
-      return own ? (JSON.parse(own) || {}) : {};
-    } catch { return {}; }
+    return window.RutaBootstrapState && typeof window.RutaBootstrapState === 'object'
+      ? window.RutaBootstrapState : {};
   };
 
   let state = Object.assign(defaults(), load());
@@ -1062,7 +1084,7 @@ window.PlanParser = (() => {
   state.passGrade = 70;
    if (!['official2023','alternative'].includes(state.honorScale)) state.honorScale = 'official2023';
    state.includeCnvCra = state.includeCnvCra === true;
-  if (!['inicio','plan','notas','horario','recom','req','shared','prog','estudio','mapa','graduacion','riesgos','perfil'].includes(state.view)) state.view = state.careers.some(Boolean) ? 'plan' : 'inicio';
+  if (!['inicio','plan','notas','horario','recom','req','shared','prog','estudio','mapa','graduacion','riesgos','perfil','rendimiento'].includes(state.view)) state.view = state.careers.some(Boolean) ? 'plan' : 'inicio';
 
   const collapsedKey='rutaAcademica.sidebar.collapsed.v1';
   try { if (localStorage.getItem(collapsedKey)==='1') document.body.classList.add('sidebar-collapsed'); } catch {}
@@ -1095,7 +1117,7 @@ window.PlanParser = (() => {
   function save() {
     const { careers, taken, grades, careerRecords, events, scheduleCareer, currentCoursesByPlan, active, view, filter, reqScope, passGrade, autoApprove, honorScale, includeCnvCra, tasks, studyLog, studyDailyGoal, studySelection, academicExtras } = state;
     try {
-      localStorage.setItem(STORE, JSON.stringify({ careers, taken, grades, careerRecords, events, scheduleCareer, currentCoursesByPlan, active, view, filter, reqScope, passGrade, autoApprove, honorScale, includeCnvCra, tasks, studyLog, studyDailyGoal, studySelection, academicExtras }));
+      // El backend guarda un JSON por usuario; no se persiste progreso compartido en localStorage.
       window.RutaBackend?.sync({ careers, taken, grades, careerRecords, events, scheduleCareer, currentCoursesByPlan, active, view, filter, reqScope, passGrade, autoApprove, honorScale, includeCnvCra, tasks, studyLog, studyDailyGoal, studySelection, academicExtras });
       return true;
     } catch { return false; }
@@ -1137,32 +1159,60 @@ window.PlanParser = (() => {
   const normalizeSharedCourseName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   state.careers.forEach(repairIndustrialRequirements);
 
+  function isGenericElectiveForSharing(course, plan) {
+    const name = normalizeSharedCourseName(course?.name);
+    return !!(course?.electiveOptions?.length || course?.electiveGroup ||
+      electiveOptionsFor(course, plan).length || /^(electiva|optativa)(?:\s|$)/.test(name));
+  }
   function equivalentCourseRefs(key, ci = activeIdx(), { uniqueName = false } = {}) {
-    let sourceCi = Number(ci), source = state.careers[sourceCi]?.courses?.find(x => x.key === key);
-    if (!source) {
-      sourceCi = state.careers.findIndex(c => c?.courses?.some(x => x.key === key));
-      source = sourceCi >= 0 ? state.careers[sourceCi].courses.find(x => x.key === key) : null;
-    }
+    const sourceCi = Number(ci);
+    const sourcePlan = state.careers[sourceCi];
+    const source = sourcePlan?.courses?.find(x => x.key === key);
     if (!source) return [];
     const refs = [{ ci: sourceCi, course: source }];
-    const normalized = normalizeSharedCourseName(source.name);
-    for (let otherCi = 0; otherCi < state.careers.length; otherCi++) {
-      if (otherCi === sourceCi) continue;
-      const courses = state.careers[otherCi]?.courses || [];
-      const sourcePlan = state.careers[sourceCi], otherPlan = state.careers[otherCi];
-      if (electiveOptionsFor(source,sourcePlan).length) continue;
-      const comparable = courses.filter(x => !electiveOptionsFor(x,otherPlan).length);
-      const byCode = comparable.find(x => x.key === source.key);
-      const byName = normalized ? comparable.filter(x => normalizeSharedCourseName(x.name) === normalized) : [];
-      const byPreferredName = uniqueName ? (byName.length === 1 ? byName[0] : null)
-        : byName.find(x => Number(x.semester) === Number(source.semester)) || byName[0];
-      const match = byCode || byPreferredName;
-      if (match) refs.push({ ci: otherCi, course: match });
+    if (isGenericElectiveForSharing(source, sourcePlan)) return refs;
+    const otherCi = 1 - sourceCi, otherPlan = state.careers[otherCi];
+    if (!otherPlan) return refs;
+    const name = normalizeSharedCourseName(source.name);
+    const sourceComparable = sourcePlan.courses.filter(x => !isGenericElectiveForSharing(x, sourcePlan));
+    const otherComparable = otherPlan.courses.filter(x => !isGenericElectiveForSharing(x, otherPlan));
+    const namesHere = sourceComparable.filter(x => normalizeSharedCourseName(x.name) === name);
+    const namesThere = otherComparable.filter(x => normalizeSharedCourseName(x.name) === name);
+    // Por nombre SOLO cuando el nombre es único dentro de cada plan.
+    // No exigimos que coincida el semestre o el código.
+    let match = name && namesHere.length === 1 && namesThere.length === 1 ? namesThere[0] : null;
+    // Compatibilidad histórica: los códigos iguales también son equivalentes.
+    if (!match) {
+      const byCode = otherComparable.filter(x => x.key === source.key);
+      if (byCode.length === 1) match = byCode[0];
     }
+    if (match) refs.push({ ci: otherCi, course: match });
     return refs;
   }
+  function historyMarksApproved(record, key) {
+    const item = record?.history?.[key];
+    return !!item && Number(item.grade) >= PASS_GRADE &&
+      ['APR','CNV','APROBADA'].includes(String(item.condition || '').toUpperCase());
+  }
+  function reconcileSharedApprovals() {
+    if (!state.careers[0] || !state.careers[1]) return;
+    for (const course of state.careers[0].courses) {
+      const refs = equivalentCourseRefs(course.key, 0);
+      if (refs.length !== 2) continue;
+      const approved = refs.some(ref => !!careerRecord(ref.ci).taken[ref.course.key] ||
+        historyMarksApproved(careerRecord(ref.ci), ref.course.key));
+      if (!approved) continue;
+      for (const ref of refs) {
+        const record = careerRecord(ref.ci);
+        record.taken[ref.course.key] = true;
+        const planId = planIdentity(state.careers[ref.ci], ref.ci) + '::' + ref.ci;
+        const current = state.currentCoursesByPlan?.[planId];
+        if (Array.isArray(current)) state.currentCoursesByPlan[planId] = current.filter(k => k !== ref.course.key);
+      }
+    }
+  }
   function isTaken(k, ci = activeIdx()) {
-    if (careerRecord(ci).taken[k]) return true;
+    if (careerRecord(ci).taken[k] || historyMarksApproved(careerRecord(ci), k)) return true;
     return equivalentCourseRefs(k, ci).some(ref => ref.ci !== ci && !!careerRecord(ref.ci).taken[ref.course.key]);
   }
   function setTakenAcrossPlans(key, value, ci = activeIdx()) {
@@ -2103,6 +2153,87 @@ window.PlanParser = (() => {
   function deleteCourseGoal(id){const g=X().goals.find(x=>x.id===id);if(!g||!confirm(`¿Eliminar la meta «${g.title}»?`))return;X().goals=X().goals.filter(x=>x.id!==id);render();toast('Meta eliminada');}
 
   /* ---------------- Vistas ---------------- */
+  /* Pruebas sintéticas de rendimiento sin crear materias reales. */
+  function viewRendimiento() {
+    return `<div class="ra-bench-wrap">
+      <section class="panel ra-bench-panel">
+        <div class="ra-bench-eyebrow">LABORATORIO DE ALGORITMOS · PYTHON</div>
+        <h2>Simulador de rendimiento</h2>
+        <p>Evalúa el tiempo de búsqueda usando índices numéricos virtuales. <b>No se crean ni modifican asignaturas, notas o planes de estudio.</b></p>
+        <div class="ra-bench-form">
+          <label>Cantidad de posiciones virtuales
+            <input id="benchCantidad" type="number" min="1" step="1" value="10000" inputmode="numeric" placeholder="Ejemplo: 25000" required aria-describedby="benchCantidadAyuda">
+            <small id="benchCantidadAyuda">Introduce cualquier entero positivo. No se añaden materias a tu plan.</small>
+          </label>
+          <label>Repeticiones por método
+            <input id="benchRepeticiones" type="number" min="1" step="1" value="30" inputmode="numeric" placeholder="Ejemplo: 50" required aria-describedby="benchRepeticionesAyuda">
+            <small id="benchRepeticionesAyuda">Introduce cualquier entero positivo. Las pruebas grandes pueden tardar mucho o agotar recursos.</small>
+          </label>
+          <label class="ra-bench-option" style="display:flex;align-items:center;gap:12px;max-width:440px;cursor:pointer">
+            <input id="benchConectarTodos" type="checkbox" checked style="width:19px;height:19px;flex-shrink:0;accent-color:#0099a8">
+            <span><strong>Conectar todos los nodos</strong><small style="display:block">Evita vértices aislados y crea una única cadena virtual conectada.</small></span>
+          </label>
+          <button type="button" class="btn primary" id="benchEjecutar">${ic('chart')} Ejecutar simulación</button>
+        </div>
+        <p class="ra-bench-hint">La búsqueda lineal y el diccionario localizan el último número. BFS parte del nodo 0 y recorre solamente los nodos alcanzables. La cuarta prueba visita las posiciones de todos los componentes, incluso los aislados. Si desmarcas la casilla, uno de cada cinco nodos será aislado (empezando por el índice 4). No se crean asignaturas ni se mide el sistema completo.</p>
+      </section>
+      <section class="panel ra-bench-panel" id="benchResultados" aria-live="polite">
+        <h3>Resultados experimentales</h3>
+        <p>Escribe una cantidad y las repeticiones; luego pulsa «Ejecutar simulación» para medir en este equipo.</p>
+      </section>
+    </div>`;
+  }
+
+  async function ejecutarBench() {
+    const boton = document.getElementById('benchEjecutar');
+    const panel = document.getElementById('benchResultados');
+    if (!boton || !panel) return;
+    const campoCantidad = document.getElementById('benchCantidad');
+    const cantidad = Number(campoCantidad?.value);
+    if (!campoCantidad?.value.trim() || !Number.isSafeInteger(cantidad) || cantidad < 1) {
+      campoCantidad?.focus();
+      panel.innerHTML = '<h3>Cantidad no válida</h3><p>Introduce un número entero positivo.</p>';
+      return;
+    }
+    const campoRepeticiones = document.getElementById('benchRepeticiones');
+    const repeticiones = Number(campoRepeticiones?.value);
+    if (!campoRepeticiones?.value.trim() || !Number.isSafeInteger(repeticiones) || repeticiones < 1) {
+      campoRepeticiones?.focus();
+      panel.innerHTML = '<h3>Repeticiones no válidas</h3><p>Introduce un número entero positivo.</p>';
+      return;
+    }
+    const conectarTodos = Boolean(document.getElementById('benchConectarTodos')?.checked);
+    boton.disabled = true;
+    panel.innerHTML = '<h3>Midiendo tiempos...</h3><p>Se ejecutan las pruebas en Python sin crear materias. Si eliges valores muy altos, pueden requerir bastante tiempo y memoria.</p>';
+    try {
+      const respuesta = await fetch('http://127.0.0.1:5000/api/simulacion', {
+        method: 'POST', credentials: 'include', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({cantidad, repeticiones, conectar_todos: conectarTodos})
+      });
+      const datos = await respuesta.json();
+      if (!respuesta.ok) throw new Error(datos.error || 'No se pudo completar la prueba');
+      const nombres = {lineal_lista:'Búsqueda lineal · O(n)', indice_diccionario:'Diccionario · O(1) promedio', bfs_grafo_cola:'BFS desde nodo 0 · O(V + E)', recorrido_total_grafo:'Recorrido completo · O(V + E)'};
+      const filas = datos.resultados.map(r=>`<tr><td>${nombres[r.metodo]||esc(r.metodo)}</td><td>${r.mediana_ms.toFixed(6)}</td><td>${r.media_ms.toFixed(6)}</td></tr>`).join('');
+      const max = Math.max(...datos.resultados.map(r=>r.mediana_ms), .000001);
+      const barras = datos.resultados.map((r,i)=>`<div class="ra-bench-bar-row"><span>${esc(nombres[r.metodo])}</span><div class="ra-bench-track"><i style="width:${Math.max(0.5,100*r.mediana_ms/max)}%;background:${['#0099a8','#25549a','#c6a66b','#8b75b9'][i]}"></i></div><b>${r.mediana_ms.toFixed(5)} ms</b></div>`).join('');
+      panel.innerHTML = `<h3>Resultados · ${datos.n.toLocaleString('es-NI')} posiciones</h3>
+        <p>Mediana y media de ${datos.repeticiones} repeticiones, en milisegundos por operación.</p>
+        <p class="ra-bench-hint"><strong>Conectividad:</strong> ${datos.conectar_todos?'Todos los nodos conectados':'Con nodos aislados'} · <strong>Aislados:</strong> ${datos.nodos_aislados.toLocaleString('es-NI')}</p>
+        <div class="table-wrap"><table class="table"><thead><tr><th>Método</th><th>Mediana (ms)</th><th>Media (ms)</th></tr></thead><tbody>${filas}</tbody></table></div>
+        <div class="ra-bench-bars">${barras}</div>
+        <p class="ra-bench-hint"><strong>BFS desde 0 visitó ${datos.bfs_nodos_visitados.toLocaleString('es-NI')} nodos.</strong> La cuarta prueba recorrió ${datos.recorrido_completo_nodos_visitados.toLocaleString('es-NI')} nodos. ${esc(datos.nota)}</p>
+        <button type="button" class="btn ghost" id="benchDescargar">${ic('download')} Descargar resultados CSV</button>`;
+      const csv = ['posiciones,metodo,mediana_ms,media_ms,repeticiones,conectar_todos,nodos_aislados,bfs_nodos_visitados,recorrido_total_nodos_visitados',
+        ...datos.resultados.map(r=>[datos.n,r.metodo,r.mediana_ms,r.media_ms,datos.repeticiones,datos.conectar_todos,datos.nodos_aislados,datos.bfs_nodos_visitados,datos.recorrido_completo_nodos_visitados].join(','))].join('\n');
+      document.getElementById('benchDescargar').addEventListener('click',()=>{
+        const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+        const a=document.createElement('a');a.href=url;a.download='rendimiento_'+datos.n+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      });
+    } catch(error) {
+      panel.innerHTML = `<h3>No fue posible ejecutar la prueba</h3><p>${esc(error.message)}</p>`;
+    } finally { boton.disabled = false; }
+  }
+
   const VIEWS = {
     inicio: {
       title: 'Inicio',
@@ -2120,6 +2251,7 @@ window.PlanParser = (() => {
     estudio: { title: 'Centro de estudio', sub: 'Sesiones de enfoque, meta diaria y tiempo invertido por asignatura', render: viewStudy },
     mapa: { title: 'Mapa de requisitos', sub: 'Visualiza cómo cada prerrequisito conecta y desbloquea materias posteriores', render: viewRequirementMap },
     graduacion: { title: 'Camino a graduación', sub: 'Materias pendientes, avance por semestre y requisitos por completar', render: viewGraduation },
+    rendimiento: { title: 'Análisis de rendimiento', sub: 'Simulaciones con cantidades virtuales y mediciones reales de Python', render: viewRendimiento },
     riesgos: { title: 'Materias en riesgo', sub: 'Revisa tus parciales, alertas y la nota que necesitas para aprobar', render: viewAcademicRisks },
   };
 
@@ -2277,6 +2409,46 @@ window.PlanParser = (() => {
     <div class="tip">${ic('info')}<div><b>Importación inteligente:</b> carga tu plan académico en PDF. Si el documento no se detecta correctamente, también puedes pegar el texto o crear la malla manualmente.</div></div>`;
   }
 
+  // Descarte seguro: siempre debe quedar al menos una carrera activa.
+  // Los datos del otro plan permanecen intactos, incluso las convalidaciones
+  // previamente registradas en su libreta personal.
+  function discardStudyPlan(index) {
+    const ci = Number(index);
+    const plan = [0, 1].includes(ci) ? state.careers[ci] : null;
+    if (!plan) return toast('El plan seleccionado ya no está cargado.', 'err');
+    if (list().length <= 1) {
+      return toast('Debes conservar al menos un plan de estudios.', 'err');
+    }
+    const remaining = ci === 0 ? 1 : 0;
+    if (!state.careers[remaining]) return toast('Debes conservar al menos un plan de estudios.', 'err');
+    const name = plan.name || `Carrera ${ci + 1}`;
+    if (!confirm(`¿Descartar el plan «${name}»?\n\nSe quitarán su malla, libreta de notas y las clases de su horario. El otro plan permanecerá intacto. Esta acción no se puede deshacer sin volver a importar el plan.`)) return;
+
+    // Antes de retirar la segunda malla, asegurar que las clases compartidas
+    // aprobadas ya figuren en la libreta del plan que permanecerá.
+    reconcileSharedApprovals();
+    const removedPlanKey = planIdentity(plan, ci) + '::' + ci;
+    state.events = state.events.filter(ev => {
+      if (ev.planId && ev.planId === planIdentity(plan, ci)) return false;
+      return scheduleEventCareer(ev) !== ci;
+    });
+    delete state.currentCoursesByPlan[removedPlanKey];
+    state.careers[ci] = null;
+    state.careerRecords[ci] = null;
+    state.active = remaining;
+    if (state.scheduleCareer === ci) state.scheduleCareer = remaining;
+    ui.pendingNames[ci] = '';
+    ui.loading[ci] = false;
+    ui.recommendationCareer = null;
+    ui.recommendationParity = null;
+    ui.editMode = false;
+    // La libreta global de compatibilidad apunta siempre al plan conservado.
+    syncCareerData();
+    state.view = 'inicio';
+    render();
+    toast(`Plan «${name}» descartado. Tu otra carrera sigue disponible.`);
+  }
+
   function slot(i) {
     const c = state.careers[i];
     if (ui.loading[i]) {
@@ -2300,7 +2472,9 @@ window.PlanParser = (() => {
           <button class="btn primary" data-action="open-plan" data-i="${i}">${ic('grid')}Ver malla</button>
           ${catalogForCareer(c) ? `<button class="btn uam-catalog-slot-pdf" data-action="catalog-pdf" data-catalog="${esc(catalogForCareer(c).id)}" title="Ver PDF original de ${esc(c.name)}">${ic('file')} PDF</button>` : ''}
           <button class="btn ghost" data-action="pick" data-i="${i}">${ic('upload')}Reemplazar</button>
-          <button class="btn ghost danger" data-action="remove-career" data-i="${i}" aria-label="Quitar carrera">${ic('trash')}</button>
+          ${list().length > 1
+            ? `<button type="button" class="btn ghost danger" data-action="remove-career" data-i="${i}" title="Descartar este plan de estudios" aria-label="Descartar ${esc(c.name)}">${ic('trash')} Descartar</button>`
+            : `<button type="button" class="btn ghost danger" disabled title="No puedes descartar tu único plan de estudios" aria-label="No se puede descartar el único plan de estudios">${ic('trash')} Único plan</button>`}
         </div></div>`;
     }
     return `<div class="slot empty-slot">
@@ -3912,7 +4086,23 @@ window.PlanParser = (() => {
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return toast('El archivo debe ser un PDF', 'err');
     ui.loading[i] = true; render();
     try {
-      const r = await readBundledIndustrial(file) || await PlanParser.parsePDF(file);
+      let r;
+      try {
+        const pages = await PlanParser.extractPages(file);
+        const response = await fetch('http://127.0.0.1:5000/api/importar-plan', {
+          method: 'POST', credentials: 'include',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({pages})
+        });
+        const parsed = await response.json();
+        if (!response.ok) throw new Error(parsed.error || 'Error al analizar el plan en Python');
+        r = parsed;
+      } catch (pythonError) {
+        console.warn('Importador de Python:', pythonError);
+        // Mantener compatibilidad con planes fuera de la plantilla y modo sin servidor.
+        r = await readBundledIndustrial(file) || await PlanParser.parsePDF(file);
+        r.warnings = [...(r.warnings || []), 'Python no pudo procesar este formato; se utilizó el lector alternativo del navegador.'];
+      }
       ui.loading[i] = false;
       finishParse(i, r, file.name);
     } catch (err) {
@@ -4201,10 +4391,12 @@ window.PlanParser = (() => {
       ['req', 'lock', 'Requisitos', c ? c.courses.filter(x => statusOf(x) === 'blocked').length : 0],
       ['mapa', 'route', 'Mapa de requisitos'],
       ['shared', 'link', 'Clases compartidas', sharedN],
+      ['rendimiento', 'chart', 'Simulador de rendimiento'],
     ];
     const navGroup = (label, items) => `<span class="nav-label">${label}</span>` + items.map(([v, i, l, b]) =>
       `<button class="${state.view === v ? 'on' : ''}" data-action="nav" data-view="${v}" title="${esc(l)}" aria-label="${esc(l)}" aria-current="${state.view === v ? 'page' : 'false'}">${ic(i)}<span>${l}</span>${b ? `<span class="badge">${b}</span>` : ''}</button>`).join('');
-    $('#nav').innerHTML = navGroup('Planificación', navMain) + navGroup('Seguimiento', navTracking) + navGroup('Plan de estudios', navTools);
+    const logoutBtn = `<div class="ra-nav-sep"></div><button type="button" class="ra-logout-menu-btn" data-action="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Cerrar sesión</span></button>`;
+    $('#nav').innerHTML = navGroup('Planificación', navMain) + navGroup('Seguimiento', navTracking) + navGroup('Plan de estudios', navTools) + logoutBtn;
     const collapseBtn=document.querySelector('.sidebar-collapse-toggle');
     if(collapseBtn){const closed=document.body.classList.contains('sidebar-collapsed');collapseBtn.setAttribute('aria-expanded',String(!closed));collapseBtn.setAttribute('aria-label',closed?'Ampliar menú lateral':'Contraer menú lateral');collapseBtn.title=closed?'Ampliar menú lateral':'Contraer menú lateral';}
 
@@ -4235,6 +4427,7 @@ window.PlanParser = (() => {
   }
 
   function render() {
+    reconcileSharedApprovals();
     syncCareerData();
     save();
     renderShell();
@@ -4242,7 +4435,16 @@ window.PlanParser = (() => {
     const focusedId = focusSearch ? document.activeElement.id : null;
     const pos = focusSearch ? document.activeElement.selectionStart : 0;
     const V = VIEWS[state.view] || VIEWS.inicio;
-    $('#view').innerHTML = `<div class="fade">${V.render()}</div>`;
+    const sameView = render._lastView === state.view;
+    const savedY = window.scrollY;
+    const mainEl = document.querySelector('.main');
+    const savedMainY = mainEl ? mainEl.scrollTop : 0;
+    render._lastView = state.view;
+    $('#view').innerHTML = `<div class="${sameView ? "" : "fade"}">${V.render()}</div>`;
+    if (sameView) {
+      window.scrollTo(0, savedY);
+      if (mainEl) mainEl.scrollTop = savedMainY;
+    }
     if (state.view === 'mapa') requestAnimationFrame(drawRequirementMap);
     if (state.view === 'shared') filterSharedCourses();
     window.RutaStudentProfile?.render(cur()?.name);
@@ -4263,6 +4465,7 @@ window.PlanParser = (() => {
   document.addEventListener('click', e => {
     // El checkbox «Cursando» no debe abrir la ficha de la materia al pulsarlo.
     if (e.target.closest('.course-studying,.course-elective-option')) return;
+    if (e.target.id === 'benchEjecutar') { ejecutarBench(); return; }
     const t = e.target.closest('[data-action]');
     if (!t) return;
     const a = t.dataset.action, k = t.dataset.key, i = +t.dataset.i;
@@ -4312,9 +4515,7 @@ window.PlanParser = (() => {
       case 'pick': $('#file' + i)?.click(); break;
       case 'open-plan': state.active = i; closeModal(); go('plan'); break;
       case 'review': state.active = i; closeModal(); state.view = 'plan'; ui.editMode = true; render(); break;
-      case 'remove-career':
-        if (confirm(`¿Quitar "${state.careers[i].name}"? Se borrará el plan cargado.`)) { state.careers[i] = null; render(); toast('Plan eliminado'); }
-        break;
+      case 'remove-career': discardStudyPlan(i); break;
       case 'demo': loadDemo(); break;
       case 'paste': openPaste(i); break;
       case 'parse-paste': {
@@ -4589,10 +4790,12 @@ window.PlanParser = (() => {
   const installBtn = $('#btnInstall');
   if (installBtn && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) installBtn.hidden = true;
   render();
+  // La sincronización no debe redibujar toda la interfaz: render() llama
+  // a save(), que sincroniza con Python. Redibujar aquí provoca un ciclo de
+  // peticiones y hace parpadear la página. Los siguientes cambios de vista
+  // o del estado utilizan la evaluación actualizada de RutaBackend.
   window.addEventListener('ruta:backend-ready', () => {
-    // Actualiza las tarjetas con el resultado calculado por Python.
-    if (document.activeElement && ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
-    render();
+    document.documentElement.dataset.raBackendReady = 'true';
   });
   document.documentElement.classList.add('app-ready');
 })();
@@ -4787,4 +4990,78 @@ document.getElementById('raPaletteBlack')?.addEventListener('click',()=>{prefs.p
 document.addEventListener('ra:palette-reapply',()=>apply());
 window.RutaPalette={get:()=>JSON.parse(JSON.stringify(prefs)),setMode,apply};
 apply();save();
+})();
+
+
+/* RA-DRAWER-MENU */
+(() => {
+  const openDrawer = () => {
+    document.body.classList.remove('sidebar-collapsed');
+    document.body.classList.add('ra-drawer-open');
+    document.getElementById('ra-menu-toggle')?.setAttribute('aria-expanded', 'true');
+  };
+  const closeDrawer = () => {
+    document.body.classList.remove('ra-drawer-open');
+    document.getElementById('ra-menu-toggle')?.setAttribute('aria-expanded', 'false');
+  };
+  const toggleDrawer = () =>
+    document.body.classList.contains('ra-drawer-open') ? closeDrawer() : openDrawer();
+
+  function setupDrawer() {
+    document.body.classList.remove('sidebar-collapsed');
+
+    if (!document.getElementById('ra-drawer-backdrop')) {
+      const bd = document.createElement('div');
+      bd.id = 'ra-drawer-backdrop';
+      bd.addEventListener('click', closeDrawer);
+      document.body.appendChild(bd);
+    }
+
+    const topbar = document.querySelector('.topbar');
+    if (topbar && !document.getElementById('ra-menu-toggle')) {
+      const btn = document.createElement('button');
+      btn.id = 'ra-menu-toggle';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Abrir menú');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.title = 'Abrir menú';
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+      btn.addEventListener('click', (e) => { e.stopPropagation(); toggleDrawer(); });
+      topbar.insertBefore(btn, topbar.firstChild);
+    }
+
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar && !document.getElementById('ra-drawer-close')) {
+      const x = document.createElement('button');
+      x.id = 'ra-drawer-close';
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Cerrar menú');
+      x.title = 'Cerrar menú';
+      x.innerHTML = '✕';
+      x.addEventListener('click', closeDrawer);
+      sidebar.appendChild(x);
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-action="logout"]')) {
+      e.preventDefault();
+      if (window.RutaLogout) window.RutaLogout();
+      else fetch('http://127.0.0.1:5000/api/auth/logout', { method: 'POST', credentials: 'include' })
+        .finally(() => location.replace('login.html'));
+      return;
+    }
+    if (e.target.closest('[data-action="menu"]')) {
+      e.preventDefault();
+      toggleDrawer();
+      return;
+    }
+    if (e.target.closest('.sidebar [data-action="nav"], .sidebar #profileCard')) {
+      closeDrawer();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupDrawer, { once: true });
+  else setupDrawer();
 })();

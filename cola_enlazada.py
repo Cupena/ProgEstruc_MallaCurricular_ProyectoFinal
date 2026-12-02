@@ -1,68 +1,60 @@
-"""Cola FIFO dinámica, enlazada por nodos diccionario. Sin clases.
+"""Cola enlazada FIFO para procesar materias disponibles en orden."""
+from __future__ import annotations
 
-Las operaciones encolar/desencolar son O(1). Cada nodo se crea
-solamente cuando se agrega un dato a la cola.
-"""
+class Nodo:
+    def __init__(self, valor):
+        self.valor = valor
+        self.siguiente = None
 
+class ColaEnlazada:
+    def __init__(self):
+        self.frente = self.final = None
+        self._tamano = 0
+    def esta_vacia(self):
+        return self.frente is None
+    def encolar(self, valor):
+        nodo = Nodo(valor)
+        if self.final is None:
+            self.frente = self.final = nodo
+        else:
+            self.final.siguiente = nodo
+            self.final = nodo
+        self._tamano += 1
+    def desencolar(self):
+        if self.frente is None:
+            return None
+        valor = self.frente.valor
+        self.frente = self.frente.siguiente
+        if self.frente is None:
+            self.final = None
+        self._tamano -= 1
+        return valor
+    def __len__(self):
+        return self._tamano
 
-def crear_cola():
-    return {'primero': None, 'ultimo': None, 'longitud': 0}
-
-
-def encolar(cola, valor):
-    nodo = {'valor': valor, 'siguiente': None}
-    if cola['ultimo'] is None:
-        cola['primero'] = nodo
-    else:
-        cola['ultimo']['siguiente'] = nodo
-    cola['ultimo'] = nodo
-    cola['longitud'] += 1
-    return cola
-
-
-def desencolar(cola):
-    if cola['primero'] is None:
-        raise IndexError('La cola está vacía')
-    nodo = cola['primero']
-    cola['primero'] = nodo['siguiente']
-    if cola['primero'] is None:
-        cola['ultimo'] = None
-    cola['longitud'] -= 1
-    return nodo['valor']
-
-
-def esta_vacia(cola):
-    return cola['primero'] is None
-
-
-def longitud(cola):
-    return cola['longitud']
-
-
-def recorrido_bfs(grafo, origen):
-    """Recorre materias dependientes por niveles usando una cola enlazada."""
-    cola = crear_cola()
-    encolar(cola, origen)
-    visitados = {origen}
-    resultado = []
-    while not esta_vacia(cola):
-        actual = desencolar(cola)
-        resultado.append(actual)
-        for siguiente in grafo['adyacencia'].get(actual, []):
-            if siguiente not in visitados:
-                visitados.add(siguiente)
-                encolar(cola, siguiente)
+def ordenar_disponibles(grafo, claves):
+    cola, vistos, resultado = ColaEnlazada(), set(), []
+    for clave in claves or []:
+        if clave and clave not in vistos:
+            vistos.add(clave)
+            cola.encolar(clave)
+    while not cola.esta_vacia():
+        resultado.append(cola.desencolar())
     return resultado
 
 
-def ordenar_disponibles(grafo, disponibles):
-    """Procesa materias disponibles con una cola FIFO y respeta el plan."""
-    claves = set(disponibles)
-    cola = crear_cola()
-    for clave in grafo['materias']:
-        if clave in claves:
-            encolar(cola, clave)
-    orden = []
-    while not esta_vacia(cola):
-        orden.append(desencolar(cola))
+def recorrido_bfs(grafo, inicio):
+    """Recorre en anchura (BFS) las materias dependientes desde inicio."""
+    ady = (grafo or {}).get("adyacencia") or {}
+    if not inicio:
+        return []
+    cola, visitados, orden = ColaEnlazada(), {inicio}, []
+    cola.encolar(inicio)
+    while not cola.esta_vacia():
+        actual = cola.desencolar()
+        for vecino in ady.get(actual, ()):
+            if vecino not in visitados:
+                visitados.add(vecino)
+                orden.append(vecino)
+                cola.encolar(vecino)
     return orden

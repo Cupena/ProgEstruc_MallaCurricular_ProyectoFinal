@@ -6,6 +6,7 @@ from academico import evaluar, alternar_cursada
 from grafo_requisitos import crear_grafo, ruta_requisitos
 from cola_enlazada import recorrido_bfs
 from simulador_rendimiento import ejecutar
+from chatbot_academico import consultar_chatbot
 from autenticacion import (preparar_archivos, registrar, autenticar, crear_sesion,
                            usuario_actual, cerrar_sesion, cookie_sesion, cookie_borrada,
                            leer_estado, guardar_estado, leer_perfil, guardar_perfil)
@@ -82,10 +83,22 @@ def aplicacion(environ, start_response):
             return responder(start_response, '200 OK', {'state': leer_estado(uid)}, origin)
         if metodo == 'GET' and ruta == '/api/perfil':
             return responder(start_response, '200 OK', {'perfil': leer_perfil(uid)}, origin)
-        if metodo != 'POST' or ruta not in ('/api/perfil', '/api/simulacion', '/api/sincronizar', '/api/evaluar', '/api/alternar-materia', '/api/grafo'):
+        if metodo != 'POST' or ruta not in ('/api/perfil', '/api/simulacion', '/api/sincronizar', '/api/evaluar', '/api/alternar-materia', '/api/grafo', '/api/chat'):
             return responder(start_response, '404 Not Found', {'error': 'Ruta no encontrada'}, origin)
         datos = recibir_json(environ)
-        if ruta == '/api/perfil':
+        if ruta == '/api/chat':
+            estado_actual = leer_estado(uid) or (datos.get('state') if isinstance(datos.get('state'), dict) else {})
+            perfil_actual = leer_perfil(uid)
+            respuesta = consultar_chatbot(
+                mensaje_usuario=datos.get('mensaje'),
+                historial=datos.get('historial'),
+                usuario=usuario,
+                perfil=perfil_actual,
+                state=estado_actual,
+                api_key=datos.get('apiKey', '')
+            )
+            result = {'ok': True, 'respuesta': respuesta}
+        elif ruta == '/api/perfil':
             result = {'perfil': guardar_perfil(uid, datos.get('perfil'))}
         elif ruta == '/api/simulacion':
             result = ejecutar(datos.get('cantidad'), datos.get('repeticiones', 10), datos.get('conectar_todos', True))
@@ -116,6 +129,8 @@ def aplicacion(environ, start_response):
         return responder(start_response, '200 OK', result, origin)
     except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
         return responder(start_response, '400 Bad Request', {'error': str(exc)}, origin)
+    except RuntimeError as exc:
+        return responder(start_response, '502 Bad Gateway', {'error': str(exc)}, origin)
 
 
 def iniciar():

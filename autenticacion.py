@@ -12,8 +12,9 @@ from pathlib import Path
 from threading import RLock
 
 BASE = Path(__file__).resolve().parent
-DATOS = BASE / 'datos'
-USUARIOS = BASE / 'datos_usuarios'
+STORAGE = Path.home() / '.ruta_academica_datos'
+DATOS = STORAGE / 'datos'
+USUARIOS = STORAGE / 'datos_usuarios'
 INDICE = DATOS / 'indice_usuarios.json'
 SESSION_SECONDS = 7 * 24 * 3600
 ITERATIONS = 310_000

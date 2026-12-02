@@ -1,7 +1,0 @@
-SIMULADOR DE RENDIMIENTO — SIN TOPES ARTIFICIALES
-
-La interfaz acepta cualquier número entero positivo para cantidad de datos y repeticiones, dentro de la precisión representable de los números enteros de JavaScript. No se imponen máximos fijos, presupuestos de cantidad × repeticiones ni un límite de 10,000 nodos para BFS.
-
-ADVERTENCIA: no significa rendimiento ilimitado. Si seleccionas una cantidad enorme, la generación del diccionario virtual puede agotar la memoria RAM y la ejecución puede tardar minutos u horas o bloquear el servidor. No se generan asignaturas ni se alteran los datos académicos. La prueba mide únicamente operaciones virtuales.
-
-CONSERVACIÓN DE DATOS: el ZIP omite archivos privados de datos/ y datos_usuarios/. Realiza copia de seguridad y conserva los tuyos.
